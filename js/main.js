@@ -18,7 +18,7 @@
         const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
 
         try {
-            const response = await fetch(url, {
+            const response = await fetch(`${url}?t=${Date.now()}`, {
                 signal: controller.signal,
                 cache: "no-store",
                 headers: { Accept: "text/plain, */*" }
@@ -122,10 +122,20 @@
 
             if (heroVersion) heroVersion.textContent = `v${version}`;
             if (statVersion) statVersion.textContent = version;
+
+            /* structured data тоже держим актуальными */
+            const ld = document.querySelector('script[type="application/ld+json"]');
+            if (ld) {
+                try {
+                    const data = JSON.parse(ld.textContent);
+                    data.softwareVersion = version;
+                    ld.textContent = JSON.stringify(data, null, 4);
+                } catch (error) {
+                    /* оставляем как есть */
+                }
+            }
         } catch (error) {
             console.warn("WOTBO: не удалось загрузить версию —", error);
-            if (heroVersion) heroVersion.textContent = "v2.33";
-            if (statVersion) statVersion.textContent = "2.33";
         }
     }
 
@@ -168,7 +178,7 @@
             card.appendChild(el("b", null, `Ver ${version.version}`));
 
             const list = el("ul");
-            for (const item of version.items.slice(0, 6)) {
+            for (const item of version.items) {
                 list.appendChild(el("li", null, item));
             }
 

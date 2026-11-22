@@ -407,6 +407,58 @@
         });
     }
 
+
+    /* ---------------------------------------------------------------------
+       Просмотр скриншотов
+       --------------------------------------------------------------------- */
+
+    function initLightbox() {
+        const dialog = document.getElementById("lightbox");
+        const image = document.getElementById("lightbox-img");
+        const caption = document.getElementById("lightbox-caption");
+        if (!dialog || !image || !caption) return;
+
+        const close = () => {
+            if (typeof dialog.close === "function") dialog.close();
+            else dialog.removeAttribute("open");
+        };
+
+        document.querySelectorAll(".shot__btn").forEach((button) => {
+            button.addEventListener("click", () => {
+                const img = button.querySelector("img");
+                if (!img) return;
+
+                const figure = button.closest(".shot");
+                const text = figure ? figure.querySelector("figcaption") : null;
+
+                image.src = img.currentSrc || img.src;
+                image.alt = img.alt || "";
+                caption.textContent = text ? text.textContent.trim() : "";
+
+                if (typeof dialog.showModal === "function") dialog.showModal();
+                else dialog.setAttribute("open", "");
+            });
+        });
+
+        dialog.querySelectorAll("[data-lightbox-close]").forEach((button) => {
+            button.addEventListener("click", close);
+        });
+
+        dialog.addEventListener("click", (event) => {
+            if (event.target !== dialog) return;
+
+            const rect = dialog.getBoundingClientRect();
+            const outside = event.clientX < rect.left || event.clientX > rect.right ||
+                event.clientY < rect.top || event.clientY > rect.bottom;
+
+            if (outside) close();
+        });
+
+        dialog.addEventListener("close", () => {
+            image.removeAttribute("src");
+        });
+    }
+
     /* ---------------------------------------------------------------------
        Запуск
        --------------------------------------------------------------------- */
@@ -420,6 +472,7 @@
         initVersion();
         initChangelog();
         initBeta();
+        initLightbox();
     }
 
     if (document.readyState === "loading") {

@@ -300,8 +300,10 @@
 
     const BETA = {
         releasesUrl: "https://api.github.com/repos/oixro/WOTBO-DARK-Source/releases?per_page=10",
+        versionUrl: "https://raw.githubusercontent.com/oixro/WOTBO-DARK-Source/master/Properties/AssemblyInfo.cs",
+        changelogUrl: "https://raw.githubusercontent.com/oixro/WOTBO-DARK-Source/master/CHANGELOG.md",
         releasesPage: "https://github.com/oixro/WOTBO-DARK-Source/releases",
-        cacheKey: "wotbo:beta-release:v3",
+        cacheKey: "wotbo:beta-release:v4",
         cacheTtl: 10 * 60 * 1000,
         waitSeconds: 10
     };
@@ -315,6 +317,22 @@
     function parseReleaseVersion(release) {
         const text = `${(release && release.name) || ""} ${(release && release.tag_name) || ""}`;
         const match = text.match(/(\d+(?:\.\d+)+)/);
+        return match ? match[1] : null;
+    }
+
+    /* [assembly: AssemblyVersion("2.34.2.0")] → «2.34.2» (как в окне программы) */
+    function parseAssemblyVersion(source) {
+        const match = String(source || "").match(/AssemblyVersion\("(\d+(?:\.\d+)+)"\)/);
+        if (!match) return null;
+
+        const parts = match[1].split(".");
+        while (parts.length > 3 && parts[parts.length - 1] === "0") parts.pop();
+        return parts.join(".");
+    }
+
+    /* Первый раздел CHANGELOG.md: «## 2.34.2 — 2026-12-16» */
+    function parseChangelogVersion(markdown) {
+        const match = String(markdown || "").match(/^##\s+(\d+(?:\.\d+)+)/m);
         return match ? match[1] : null;
     }
 
@@ -415,6 +433,23 @@
 
             const data = extractBetaRelease(payload);
             if (!data) return fallback;
+
+            /* В релизе имя может отставать («WOTBO 2.34 beta»), поэтому версию
+               берём из исходников beta-ветки: AssemblyInfo, затем CHANGELOG. */
+            let version = null;
+            try {
+                version = parseAssemblyVersion(await loadText(BETA.versionUrl));
+            } catch (error) {
+                /* пробуем CHANGELOG */
+            }
+            if (!version) {
+                try {
+                    version = parseChangelogVersion(await loadText(BETA.changelogUrl));
+                } catch (error) {
+                    /* останется версия из названия релиза */
+                }
+            }
+            if (version) data.version = version;
 
             writeBetaCache(data);
             return data;
@@ -546,9 +581,55 @@
         const caption = document.getElementById("lightbox-caption");
         if (!dialog || !image || !caption) return;
 
-        const close = () => {
+        const ANIM_MS = 180;
+        let closeTimer = null;
+        let closing = false;
+
+        const prefersReducedMotion = () =>
+            !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+        const isOpen = () => dialog.open || dialog.hasAttribute("open");
+
+        const finishClose = () => {
+            window.clearTimeout(closeTimer);
+            closeTimer = null;
+            closing = false;
+            dialog.classList.remove("is-closing");
             if (typeof dialog.close === "function") dialog.close();
             else dialog.removeAttribute("open");
+        };
+
+        const close = () => {
+            if (!isOpen() || closing) return;
+            closing = true;
+            dialog.classList.remove("is-open");
+
+            if (prefersReducedMotion()) {
+                finishClose();
+                return;
+            }
+
+            dialog.classList.add("is-closing");
+            closeTimer = window.setTimeout(finishClose, ANIM_MS);
+        };
+
+        const open = (img, text) => {
+            window.clearTimeout(closeTimer);
+            closeTimer = null;
+            closing = false;
+
+            image.src = img.currentSrc || img.src;
+            image.alt = img.alt || "";
+            caption.textContent = text ? text.textContent.replace(/\s+/g, " ").trim() : "";
+
+            dialog.classList.remove("is-closing", "is-open");
+
+            if (typeof dialog.showModal === "function") dialog.showModal();
+            else dialog.setAttribute("open", "");
+
+            /* запускаем переход после отрисовки стартового состояния */
+            void dialog.offsetWidth;
+            window.requestAnimationFrame(() => dialog.classList.add("is-open"));
         };
 
         document.querySelectorAll(".shot__btn").forEach((button) => {
@@ -558,18 +639,17 @@
 
                 const figure = button.closest(".shot");
                 const text = figure ? figure.querySelector("figcaption") : null;
-
-                image.src = img.currentSrc || img.src;
-                image.alt = img.alt || "";
-                caption.textContent = text ? text.textContent.replace(/\s+/g, " ").trim() : "";
-
-                if (typeof dialog.showModal === "function") dialog.showModal();
-                else dialog.setAttribute("open", "");
+                open(img, text);
             });
         });
 
         dialog.querySelectorAll("[data-lightbox-close]").forEach((button) => {
             button.addEventListener("click", close);
+        });
+
+        dialog.addEventListener("cancel", (event) => {
+            event.preventDefault();
+            close();
         });
 
         dialog.addEventListener("click", (event) => {
@@ -583,6 +663,10 @@
         });
 
         dialog.addEventListener("close", () => {
+            window.clearTimeout(closeTimer);
+            closeTimer = null;
+            closing = false;
+            dialog.classList.remove("is-open", "is-closing");
             image.removeAttribute("src");
         });
     }
@@ -609,6 +693,8 @@
         parseChangelog,
         parseLastchange,
         parseReleaseVersion,
+        parseAssemblyVersion,
+        parseChangelogVersion,
         extractBetaRelease,
         formatBetaMeta,
         formatSize,

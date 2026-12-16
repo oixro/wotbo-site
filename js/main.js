@@ -1,6 +1,6 @@
 /* ==========================================================================
    WOTBO — wotbo.pro
-   Тема, мобильное меню, версия, changelog и beta-сборка.
+   Тема, мобильное меню, версия, changelog, beta-сборка из CI и лайтбокс.
    ========================================================================== */
 
 (function () {
@@ -38,20 +38,30 @@
         return node;
     }
 
+    function plural(count, one, few, many) {
+        const mod10 = count % 10;
+        const mod100 = count % 100;
+        if (mod10 === 1 && mod100 !== 11) return one;
+        if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return few;
+        return many;
+    }
+
     /* ---------------------------------------------------------------------
        Тема
        --------------------------------------------------------------------- */
 
     function initTheme() {
         const button = document.getElementById("theme");
+        const icon = document.getElementById("theme-icon");
         const root = document.documentElement;
         if (!button) return;
 
         const apply = (value) => {
             root.setAttribute("data-theme", value);
-            button.textContent = value === "dark" ? "☀" : "☾";
-            button.setAttribute("aria-label", value === "dark" ? "Включить светлую тему" : "Включить тёмную тему");
+            const dark = value === "dark";
+            button.setAttribute("aria-label", dark ? "Включить светлую тему" : "Включить тёмную тему");
             button.title = button.getAttribute("aria-label");
+            if (icon) icon.setAttribute("href", dark ? "#i-sun" : "#i-moon");
 
             try {
                 localStorage.setItem("wotbo-theme", value);
@@ -102,9 +112,12 @@
             if (event.key === "Escape") close();
         });
 
-        window.matchMedia("(min-width: 761px)").addEventListener("change", (event) => {
+        const desktop = window.matchMedia("(min-width: 981px)");
+        const onChange = (event) => {
             if (event.matches) close();
-        });
+        };
+        if (typeof desktop.addEventListener === "function") desktop.addEventListener("change", onChange);
+        else if (typeof desktop.addListener === "function") desktop.addListener(onChange);
     }
 
     /* ---------------------------------------------------------------------
@@ -112,15 +125,17 @@
        --------------------------------------------------------------------- */
 
     async function initVersion() {
-        const heroVersion = document.getElementById("version");
         const statVersion = document.getElementById("version-stat");
+        const versionNodes = document.querySelectorAll("[data-version]");
 
         try {
             const raw = await loadText(`${RAW_BASE}/ver.json`);
             const version = raw.replace(/[^\d.\w-]/g, "").slice(0, 24);
             if (!version) throw new Error("Пустой ответ");
 
-            if (heroVersion) heroVersion.textContent = `v${version}`;
+            versionNodes.forEach((node) => {
+                node.textContent = `v${version}`;
+            });
             if (statVersion) statVersion.textContent = version;
 
             /* structured data тоже держим актуальными */
@@ -143,6 +158,13 @@
        Changelog: три последние версии из README репозитория
        --------------------------------------------------------------------- */
 
+    const CI_LABELS = {
+        "+": { cls: "plus", label: "Добавлено" },
+        "-": { cls: "minus", label: "Удалено" },
+        "!": { cls: "warn", label: "Исправлено" },
+        "=": { cls: "eq", label: "Изменено" }
+    };
+
     function parseChangelog(markdown) {
         const versions = [];
         let current = null;
@@ -164,22 +186,63 @@
             if (/^windows optimization tool/i.test(line)) continue;
 
             const item = line.match(/^\[([+\-=!])\]\s*(.+)$/);
-            current.items.push(item ? item[2] : line);
+            if (item) current.items.push({ type: item[1], text: item[2].trim() });
+            else current.items.push({ type: "", text: line.replace(/^[-•*]\s+/, "") });
         }
 
         return versions.filter((version) => version.items.length > 0);
+    }
+
+    /* Фолбэк: lastchange.json — первая строка версия, дальше пункты «- …» */
+    function parseLastchange(text) {
+        const lines = (text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        if (!lines.length) return [];
+
+        const version = lines[0].replace(/^ver\s+/i, "").trim();
+        if (!/^[\w.\-]+$/i.test(version)) return [];
+
+        const items = [];
+        for (const line of lines.slice(1)) {
+            const marked = line.match(/^\[([+\-=!])\]\s*(.+)$/);
+            if (marked) {
+                items.push({ type: marked[1], text: marked[2].trim() });
+                continue;
+            }
+
+            const bullet = line.match(/^(?:[-•*]|\d+[.)])\s+(.+)$/);
+            if (bullet) items.push({ type: "", text: bullet[1].trim() });
+        }
+
+        return items.length ? [{ version, items }] : [];
     }
 
     function renderChangelog(container, versions) {
         container.replaceChildren();
 
         for (const version of versions) {
-            const card = el("div");
-            card.appendChild(el("b", null, `Ver ${version.version}`));
+            const card = el("article", "log__card");
+            const head = el("div", "log__head");
+            const count = version.items.length;
 
-            const list = el("ul");
+            head.appendChild(el("b", "log__ver", `Ver ${version.version}`));
+            head.appendChild(el("span", "log__count", `${count} ${plural(count, "пункт", "пункта", "пунктов")}`));
+            card.appendChild(head);
+
+            const list = el("ul", "log__list");
             for (const item of version.items) {
-                list.appendChild(el("li", null, item));
+                const li = el("li");
+                const meta = item.type ? CI_LABELS[item.type] : null;
+
+                if (meta) {
+                    li.className = "has-ci";
+                    const badge = el("span", `ci ci--${meta.cls}`, item.type);
+                    badge.setAttribute("aria-hidden", "true");
+                    li.appendChild(badge);
+                    li.appendChild(el("span", "sr-only", `${meta.label}: `));
+                }
+
+                li.appendChild(document.createTextNode(item.text));
+                list.appendChild(li);
             }
 
             card.appendChild(list);
@@ -204,13 +267,13 @@
 
             try {
                 const last = await loadText(`${RAW_BASE}/lastchange.json`);
-                const versions = parseChangelog(last).slice(0, 1);
+                const versions = parseLastchange(last).slice(0, 1);
 
                 if (!versions.length) throw new Error("Пустой список изменений");
                 renderChangelog(container, versions);
             } catch (fallbackError) {
                 container.replaceChildren(
-                    el("div", null, "Не удалось загрузить список изменений. Полная история — в репозитории WOTBO.")
+                    el("div", "log__loading", "Не удалось загрузить список изменений. Полная история — в репозитории WOTBO.")
                 );
                 container.setAttribute("aria-busy", "false");
                 console.warn("WOTBO: changelog недоступен —", fallbackError);
@@ -219,27 +282,60 @@
     }
 
     /* ---------------------------------------------------------------------
-       Beta: последний релиз WOTBO-DARK-Source + предупреждение
+       Beta: последняя удачная сборка master из GitHub Actions
        --------------------------------------------------------------------- */
 
-    const BETA_REPO = "oixro/WOTBO-DARK-Source";
-    const BETA_RELEASES_PAGE = `https://github.com/${BETA_REPO}/releases`;
-    const BETA_CACHE_KEY = "wotbo:beta-release:v1";
-    const BETA_CACHE_TTL = 10 * 60 * 1000;
-    const BETA_WAIT_SECONDS = 10;
+    const BETA = {
+        downloadUrl: "https://nightly.link/oixro/WOTBO-DARK-Source/workflows/build/master/WOTBO-x64.zip",
+        actionsUrl: "https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml",
+        runsUrl: "https://api.github.com/repos/oixro/WOTBO-DARK-Source/actions/workflows/build.yml/runs?branch=master&status=success&per_page=1",
+        changelogUrl: (sha) => `https://raw.githubusercontent.com/oixro/WOTBO-DARK-Source/${sha}/CHANGELOG.md`,
+        cacheKey: "wotbo:beta-run:v2",
+        cacheTtl: 10 * 60 * 1000,
+        waitSeconds: 10
+    };
 
-    function formatSize(bytes) {
-        if (!bytes) return "";
-        return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} МБ`;
+    /* Первый раздел CHANGELOG.md: «## 2.34.2 — 2026-12-17» */
+    function parseReleaseVersion(markdown) {
+        const match = (markdown || "").match(/^##\s+([0-9][0-9A-Za-z.\-]*)/m);
+        return match ? match[1] : null;
+    }
+
+    function extractBetaRun(payload) {
+        const run = payload && Array.isArray(payload.workflow_runs) ? payload.workflow_runs[0] : null;
+        if (!run || !run.head_sha) return null;
+
+        return {
+            runNumber: run.run_number || null,
+            sha: String(run.head_sha).slice(0, 7),
+            date: String(run.created_at || run.updated_at || "").slice(0, 10),
+            page: run.html_url || BETA.actionsUrl
+        };
+    }
+
+    function formatDate(iso) {
+        const parts = String(iso || "").split("-");
+        return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : "";
+    }
+
+    function formatBetaMeta(release) {
+        if (!release) return "Последняя удачная сборка master · GitHub Actions";
+
+        const parts = [release.version ? `WOTBO ${release.version} beta` : "Beta-сборка WOTBO"];
+        if (release.runNumber) parts.push(`сборка #${release.runNumber}`);
+        if (release.sha) parts.push(`коммит ${release.sha}`);
+        const date = formatDate(release.date);
+        if (date) parts.push(date);
+        return parts.join(" · ");
     }
 
     function readBetaCache() {
         try {
-            const raw = window.sessionStorage.getItem(BETA_CACHE_KEY);
+            const raw = window.sessionStorage.getItem(BETA.cacheKey);
             if (!raw) return null;
 
             const data = JSON.parse(raw);
-            if (!data || !data.url || Date.now() - data.savedAt > BETA_CACHE_TTL) return null;
+            if (!data || !data.url || Date.now() - data.savedAt > BETA.cacheTtl) return null;
             return data;
         } catch (error) {
             return null;
@@ -248,7 +344,7 @@
 
     function writeBetaCache(data) {
         try {
-            window.sessionStorage.setItem(BETA_CACHE_KEY, JSON.stringify({ ...data, savedAt: Date.now() }));
+            window.sessionStorage.setItem(BETA.cacheKey, JSON.stringify({ ...data, savedAt: Date.now() }));
         } catch (error) {
             /* без кеша */
         }
@@ -258,41 +354,48 @@
         const cached = readBetaCache();
         if (cached) return cached;
 
-        const fallback = { version: null, url: BETA_RELEASES_PAGE, file: null, size: 0 };
+        const fallback = { version: null, url: BETA.downloadUrl, runNumber: null, sha: null, date: null, page: BETA.actionsUrl };
 
         try {
-            const response = await fetch(`https://api.github.com/repos/${BETA_REPO}/releases?per_page=10`, {
-                headers: { Accept: "application/vnd.github+json" }
-            });
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
 
-            if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-            const releases = (await response.json())
-                .filter((release) => !release.draft)
-                .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-
-            for (const release of releases) {
-                const assets = release.assets || [];
-                const asset = assets.find((item) => /\.exe$/i.test(item.name)) || assets[0];
-
-                if (!asset) continue;
-
-                const data = {
-                    version: release.tag_name,
-                    url: asset.browser_download_url,
-                    file: asset.name,
-                    size: asset.size
-                };
-
-                writeBetaCache(data);
-                return data;
+            let payload;
+            try {
+                const response = await fetch(BETA.runsUrl, {
+                    signal: controller.signal,
+                    cache: "no-store",
+                    headers: { Accept: "application/vnd.github+json" }
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                payload = await response.json();
+            } finally {
+                clearTimeout(timer);
             }
 
-            if (releases[0]) {
-                return { version: releases[0].tag_name, url: releases[0].html_url, file: null, size: 0 };
+            const run = extractBetaRun(payload);
+            if (!run) return fallback;
+
+            const data = {
+                version: null,
+                url: BETA.downloadUrl,
+                runNumber: run.runNumber,
+                sha: run.sha,
+                date: run.date,
+                page: run.page
+            };
+
+            try {
+                const changelog = await loadText(BETA.changelogUrl(run.sha));
+                data.version = parseReleaseVersion(changelog);
+            } catch (error) {
+                /* версию не покажем — данных о сборке достаточно */
             }
+
+            writeBetaCache(data);
+            return data;
         } catch (error) {
-            console.warn("WOTBO: не удалось получить beta-релиз —", error);
+            console.warn("WOTBO: не удалось получить beta-сборку —", error);
         }
 
         return fallback;
@@ -307,6 +410,7 @@
         const countdown = document.getElementById("beta-countdown");
         const progress = document.getElementById("beta-progress");
         const meta = document.getElementById("beta-meta");
+        const versionLabel = document.getElementById("beta-version");
 
         let release = null;
         let timer = null;
@@ -315,13 +419,8 @@
         const releasePromise = fetchLatestBeta().then((data) => {
             release = data;
 
-            if (meta) {
-                const parts = [];
-                if (data.version) parts.push(`Версия ${data.version}`);
-                if (data.file) parts.push(data.file);
-                if (data.size) parts.push(formatSize(data.size));
-                meta.textContent = parts.length ? parts.join(" · ") : "Сборка из репозитория";
-            }
+            if (versionLabel && data.version) versionLabel.textContent = ` ${data.version}`;
+            if (meta) meta.textContent = formatBetaMeta(data);
 
             return data;
         });
@@ -333,9 +432,7 @@
             download.removeAttribute("aria-disabled");
             download.classList.remove("is-disabled");
             progress.style.width = "100%";
-            countdown.textContent = release.file
-                ? `Готово: ${release.file}`
-                : "Готово: ссылка на страницу релизов";
+            countdown.textContent = "Готово: ссылка на архив WOTBO-x64.zip";
         }
 
         function startCountdown() {
@@ -344,15 +441,15 @@
 
             download.classList.add("is-disabled");
             download.setAttribute("aria-disabled", "true");
-            download.href = BETA_RELEASES_PAGE;
+            download.href = BETA.downloadUrl;
             progress.style.width = "0%";
-            countdown.textContent = `Ссылка станет доступна через ${BETA_WAIT_SECONDS} с — прочитай предупреждения.`;
+            countdown.textContent = `Ссылка станет доступна через ${BETA.waitSeconds} с — прочитай предупреждения.`;
 
             timer = window.setInterval(() => {
                 const elapsed = (Date.now() - startedAt) / 1000;
-                const left = Math.max(0, BETA_WAIT_SECONDS - elapsed);
+                const left = Math.max(0, BETA.waitSeconds - elapsed);
 
-                progress.style.width = `${Math.min(100, (elapsed / BETA_WAIT_SECONDS) * 100)}%`;
+                progress.style.width = `${Math.min(100, (elapsed / BETA.waitSeconds) * 100)}%`;
 
                 if (left > 0) {
                     countdown.textContent = `Ссылка станет доступна через ${Math.ceil(left)} с — прочитай предупреждения.`;
@@ -363,11 +460,8 @@
                 timer = null;
                 timeIsUp = true;
 
-                if (release) {
-                    enableDownload();
-                } else {
-                    countdown.textContent = "Готово, получаю ссылку…";
-                }
+                if (release) enableDownload();
+                else countdown.textContent = "Готово, получаю ссылку…";
             }, 100);
         }
 
@@ -377,19 +471,13 @@
             if (timer) window.clearInterval(timer);
             startCountdown();
 
-            if (typeof dialog.showModal === "function") {
-                dialog.showModal();
-            } else {
-                dialog.setAttribute("open", "");
-            }
+            if (typeof dialog.showModal === "function") dialog.showModal();
+            else dialog.setAttribute("open", "");
         }
 
         function closeDialog() {
-            if (typeof dialog.close === "function") {
-                dialog.close();
-            } else {
-                dialog.removeAttribute("open");
-            }
+            if (typeof dialog.close === "function") dialog.close();
+            else dialog.removeAttribute("open");
         }
 
         trigger.addEventListener("click", (event) => {
@@ -417,7 +505,6 @@
         });
     }
 
-
     /* ---------------------------------------------------------------------
        Просмотр скриншотов
        --------------------------------------------------------------------- */
@@ -443,7 +530,7 @@
 
                 image.src = img.currentSrc || img.src;
                 image.alt = img.alt || "";
-                caption.textContent = text ? text.textContent.trim() : "";
+                caption.textContent = text ? text.textContent.replace(/\s+/g, " ").trim() : "";
 
                 if (typeof dialog.showModal === "function") dialog.showModal();
                 else dialog.setAttribute("open", "");
@@ -484,6 +571,16 @@
         initBeta();
         initLightbox();
     }
+
+    /* Чистые функции для тестов */
+    window.WOTBO = {
+        parseChangelog,
+        parseLastchange,
+        parseReleaseVersion,
+        extractBetaRun,
+        formatBetaMeta,
+        plural
+    };
 
     if (document.readyState === "loading") {
         document.addEventListener("DOMContentLoaded", init, { once: true });

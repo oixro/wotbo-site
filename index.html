@@ -3,24 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WOTBO — оптимизация Windows</title>
-<meta name="description" content="WOTBO — бесплатный инструмент тонкой настройки Windows с открытым кодом: 70 твиков в девяти разделах, управление приложениями, глубокая очистка, автозагрузка и откат в один клик.">
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<title>WOTBO — оптимизация Windows 10 и 11</title>
+<meta name="description" content="WOTBO — бесплатный инструмент тонкой настройки Windows с открытым кодом: 85 обратимых твиков в девяти разделах, очистка по категориям, управление приложениями и автозагрузкой, журнал действий и откат в один клик.">
+<meta name="theme-color" content="#0f172a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f8fafc" media="(prefers-color-scheme: light)">
 <link rel="canonical" href="https://wotbo.pro/">
 
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="WOTBO">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://wotbo.pro/">
-<meta property="og:title" content="WOTBO — оптимизация Windows">
-<meta property="og:description" content="70 твиков для Windows: реестр, интерфейс, GPU, очистка, приложения и автозагрузка. Каждый применяется и откатывается отдельно.">
+<meta property="og:title" content="WOTBO — оптимизация Windows 10 и 11">
+<meta property="og:description" content="85 твиков для Windows: реестр, интерфейс, GPU, очистка, приложения и автозагрузка. Один exe на 0,7 МБ, без установки и рекламы.">
 <meta property="og:image" content="https://wotbo.pro/img/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="WOTBO — оптимизация Windows 10 и 11">
+<meta name="twitter:description" content="85 твиков, очистка по категориям, журнал действий и откат в один клик. Один exe на 0,7 МБ.">
+<meta name="twitter:image" content="https://wotbo.pro/img/preview.jpg">
 
 <link rel="icon" href="img/icon.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="img/icon.png">
-<link rel="stylesheet" href="css/style.css?v=20261122b">
+<link rel="preload" href="fonts/ibm-plex-sans-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=20261217a">
 
 <script>
 /* тема до первой отрисовки — без вспышки */
@@ -40,11 +49,13 @@
     "@type": "SoftwareApplication",
     "name": "WOTBO",
     "url": "https://wotbo.pro/",
-    "softwareVersion": "2.34.0",
+    "softwareVersion": "2.34.1",
     "operatingSystem": "Windows 10, Windows 11",
     "applicationCategory": "UtilitiesApplication",
-    "description": "Бесплатный инструмент настройки Windows с открытым исходным кодом: 70 обратимых твиков в девяти разделах.",
+    "description": "Бесплатный инструмент настройки Windows с открытым исходным кодом: 85 обратимых твиков в девяти разделах, очистка по категориям, управление приложениями и автозагрузкой, журнал действий.",
     "downloadUrl": "https://github.com/oixro/WOTBO/raw/main/WOTBO.exe",
+    "fileSize": "758784",
+    "softwareRequirements": ".NET Framework 4.8, права администратора",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
     "author": { "@type": "Person", "name": "oixro" }
 }
@@ -52,10 +63,46 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Перейти к содержимому</a>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-sliders-horizontal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5H3"/> <path d="M12 19H3"/> <path d="M14 3v4"/> <path d="M16 17v4"/> <path d="M21 12h-9"/> <path d="M21 19h-5"/> <path d="M21 5h-7"/> <path d="M8 10v4"/> <path d="M8 12H3"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+  <symbol id="i-gamepad-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="6" x2="10" y1="11" y2="11"/> <line x1="8" x2="8" y1="9" y2="13"/> <line x1="15" x2="15.01" y1="12" y2="12"/> <line x1="18" x2="18.01" y1="10" y2="10"/> <path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59c-.006.052-.01.101-.017.152C2.604 9.416 2 14.456 2 16a3 3 0 0 0 3 3c1 0 1.5-.5 2-1l1.414-1.414A2 2 0 0 1 9.828 16h4.344a2 2 0 0 1 1.414.586L17 18c.5.5 1 1 2 1a3 3 0 0 0 3-3c0-1.545-.604-6.584-.685-7.258-.007-.05-.011-.1-.017-.151A4 4 0 0 0 17.32 5z"/></symbol>
+  <symbol id="i-puzzle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.39 4.39a1 1 0 0 0 1.68-.474 2.5 2.5 0 1 1 3.014 3.015 1 1 0 0 0-.474 1.68l1.683 1.682a2.414 2.414 0 0 1 0 3.414L19.61 15.39a1 1 0 0 1-1.68-.474 2.5 2.5 0 1 0-3.014 3.015 1 1 0 0 1 .474 1.68l-1.683 1.682a2.414 2.414 0 0 1-3.414 0L8.61 19.61a1 1 0 0 0-1.68.474 2.5 2.5 0 1 1-3.014-3.015 1 1 0 0 0 .474-1.68l-1.683-1.682a2.414 2.414 0 0 1 0-3.414L4.39 8.61a1 1 0 0 1 1.68.474 2.5 2.5 0 1 0 3.014-3.015 1 1 0 0 1-.474-1.68l1.683-1.682a2.414 2.414 0 0 1 3.414 0z"/></symbol>
+  <symbol id="i-package" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/> <path d="M12 22V12"/> <polyline points="3.29 7 12 12 20.71 7"/> <path d="m7.5 4.27 9 5.15"/></symbol>
+  <symbol id="i-trash-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 11v6"/> <path d="M14 11v6"/> <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/> <path d="M3 6h18"/> <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/> <path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/> <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/> <path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/> <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/> <path d="m7 10 5 5 5-5"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="3" rx="2"/> <line x1="8" x2="16" y1="21" y2="21"/> <line x1="12" x2="12" y1="17" y2="21"/></symbol>
+  <symbol id="i-cpu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20v2"/> <path d="M12 2v2"/> <path d="M17 20v2"/> <path d="M17 2v2"/> <path d="M2 12h2"/> <path d="M2 17h2"/> <path d="M2 7h2"/> <path d="M20 12h2"/> <path d="M20 17h2"/> <path d="M20 7h2"/> <path d="M7 20v2"/> <path d="M7 2v2"/> <rect x="4" y="4" width="16" height="16" rx="2"/> <rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19h8"/> <path d="m4 17 6-6-6-6"/></symbol>
+  <symbol id="i-settings-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 17H5"/> <path d="M19 7h-9"/> <circle cx="17" cy="17" r="3"/> <circle cx="7" cy="7" r="3"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/> <path d="M12 2v2"/> <path d="M12 20v2"/> <path d="m4.93 4.93 1.41 1.41"/> <path d="m17.66 17.66 1.41 1.41"/> <path d="M2 12h2"/> <path d="M20 12h2"/> <path d="m6.34 17.66-1.41 1.41"/> <path d="m19.07 4.93-1.41 1.41"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/> <path d="M4 12h16"/> <path d="M4 19h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/> <path d="m6 6 12 12"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/> <path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/> <path d="m19 12-7 7-7-7"/></symbol>
+  <symbol id="i-external-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/> <path d="M10 14 21 3"/> <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+  <symbol id="i-shield-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/> <path d="M12 8v4"/> <path d="M12 16h.01"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/> <line x1="12" x2="15" y1="14" y2="11"/> <circle cx="12" cy="14" r="8"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/> <path d="M14 2v5a1 1 0 0 0 1 1h5"/> <path d="M10 9H8"/> <path d="M16 13H8"/> <path d="M16 17H8"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/> <path d="M12 9v4"/> <path d="M12 17h.01"/></symbol>
+  <symbol id="i-rotate-ccw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/> <path d="M3 3v5h5"/></symbol>
+  <symbol id="i-list-checks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8"/> <path d="M13 12h8"/> <path d="M13 19h8"/> <path d="m3 17 2 2 4-4"/> <path d="m3 7 2 2 4-4"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 8h.01"/> <path d="M12 12h.01"/> <path d="M14 8h.01"/> <path d="M16 12h.01"/> <path d="M18 8h.01"/> <path d="M6 8h.01"/> <path d="M7 16h10"/> <path d="M8 12h.01"/> <rect width="20" height="16" x="2" y="4" rx="2"/></symbol>
+  <symbol id="i-hard-drive" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="2" y1="12" y2="12"/> <path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/> <line x1="6" x2="6.01" y1="16" y2="16"/> <line x1="10" x2="10.01" y1="16" y2="16"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/> <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/> <path d="M2 12h20"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/> <path d="M9 18c-4.51 2-5-2-7-2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/> <path d="M12 16v-4"/> <path d="M12 8h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6v6l4 2"/> <circle cx="12" cy="12" r="10"/></symbol>
+</svg>
 
-<nav class="nav" id="nav">
+<nav class="nav" id="nav" aria-label="Основная навигация">
     <div class="wrap nav__inner">
-        <a class="logo" href="#top">
+        <a class="logo" href="#top" aria-label="WOTBO — наверх">
             <span class="logo__mark"><img src="img/icon.png" alt="" width="32" height="32" decoding="async"></span>
             <span class="logo__text">WOTBO</span>
         </a>
@@ -63,209 +110,286 @@
         <div class="links" id="links">
             <a href="#features">Функции</a>
             <a href="#how">Как работает</a>
+            <a href="#shots">Интерфейс</a>
             <a href="#updates">Обновления</a>
             <a href="#guides">Гайды</a>
         </div>
 
         <div class="nav__right">
-            <button class="burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="links">
-                <span aria-hidden="true"></span>
-                <span aria-hidden="true"></span>
-                <span aria-hidden="true"></span>
+            <button class="icon-btn burger" id="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="links">
+                <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg>
             </button>
-            <button class="theme" id="theme" type="button" aria-label="Сменить тему" title="Сменить тему">☾</button>
-            <a class="btn p sm" href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe" download>Скачать</a>
+            <button class="icon-btn" id="theme" type="button" aria-label="Сменить тему" title="Сменить тему">
+                <svg class="ico" aria-hidden="true" focusable="false"><use id="theme-icon" href="#i-sun"/></svg>
+            </button>
+            <a class="btn btn--primary btn--sm nav__cta" href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe" download>
+                <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg> Скачать
+            </a>
         </div>
     </div>
 </nav>
 
 <main id="main">
     <header class="hero" id="top">
-        <div class="wrap">
-            <span class="tag">WOTBO — Windows optimization tool by oixro</span>
-            <h1>Готовы ускорить Windows?</h1>
-            <p class="hero__lead">
-                WOTBO — лёгкий инструмент тонкой настройки Windows: 70 твиков в девяти разделах,
-                управление приложениями и автозагрузкой, глубокая очистка и откат в один клик.
-            </p>
-            <div class="cta">
-                <a class="btn p" href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe" download>
-                    <span aria-hidden="true">⬇</span> Скачать WOTBO <span id="version"></span>
-                </a>
-                <a class="btn s" href="https://github.com/oixro/WOTBO-DARK-Source" target="_blank" rel="noopener noreferrer">
-                    <span aria-hidden="true">📄</span> Репозиторий на GitHub
-                </a>
+        <div class="wrap hero__grid">
+            <div class="hero__copy">
+                <p class="eyebrow"><span class="dot" aria-hidden="true"></span> WOTBO · Windows optimization tool</p>
+                <h1>Готовы ускорить <span class="hl">Windows</span>?</h1>
+                <p class="hero__lead">
+                    WOTBO — лёгкий инструмент тонкой настройки Windows 10 и 11: 85 твиков в девяти разделах,
+                    очистка по категориям, управление приложениями и автозагрузкой, журнал действий и откат в один клик.
+                </p>
+                <div class="cta">
+                    <a class="btn btn--primary btn--lg" href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe" download>
+                        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                        Скачать WOTBO <span class="ver" data-version></span>
+                    </a>
+                    <a class="btn btn--ghost btn--lg" href="https://github.com/oixro/WOTBO-DARK-Source" target="_blank" rel="noopener noreferrer">
+                        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+                        Репозиторий на GitHub
+                    </a>
+                </div>
+                <p class="hero__beta">
+                    <a class="beta-link" id="beta-link" href="https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml">
+                        Скачать beta<span id="beta-version"></span> из CI
+                        <svg class="ico ico--sm" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
+                    </a>
+                </p>
+                <ul class="hero__facts" aria-label="Кратко о программе">
+                    <li>Windows 10 / 11 · x64</li>
+                    <li>0,7 МБ · один exe</li>
+                    <li>открытый исходный код</li>
+                </ul>
             </div>
-            <p class="hero__beta">
-                <a class="beta-link" id="beta-link" href="https://github.com/oixro/WOTBO-DARK-Source/releases">
-                    Скачать beta версию
-                </a>
-            </p>
-            <p class="note">Windows 10 / 11 · x64 · 0,5 МБ · открытый исходный код</p>
+
+            <div class="hero__visual">
+                <div class="hero__glow" aria-hidden="true"></div>
+                <figure class="hero__window">
+                    <img src="img/main.webp" width="782" height="604" alt="Главное окно WOTBO: список твиков раздела «Основное»" fetchpriority="high" decoding="async">
+                </figure>
+                <p class="hero__chip hero__chip--ver"><span class="dot" aria-hidden="true"></span> стабильная сборка</p>
+                <p class="hero__chip hero__chip--tweaks"><strong>85</strong> твиков · 9 разделов</p>
+            </div>
         </div>
     </header>
 
+    <section class="band" aria-label="WOTBO в цифрах">
+        <div class="wrap">
+            <dl class="stats">
+                <div><dt>актуальная версия</dt><dd id="version-stat"></dd></div>
+                <div><dt>твиков в девяти разделах</dt><dd>85</dd></div>
+                <div><dt>вес одного exe</dt><dd>~0,7 МБ</dd></div>
+                <div><dt>открытый исходный код</dt><dd>100%</dd></div>
+            </dl>
+        </div>
+    </section>
+
     <section id="features">
         <div class="wrap">
-            <h2>Функции</h2>
-            <p class="sub">Девять разделов, 70 твиков — от реестра до управления приложениями.</p>
+            <div class="sec-head">
+                <p class="eyebrow">01 · Функции</p>
+                <h2>Девять разделов — один exe</h2>
+                <p class="sub">85 твиков: от реестра и GPU до очистки и автозагрузки. Каждый применяется и откатывается отдельно.</p>
+            </div>
 
             <div class="grid grid--3">
                 <article class="card">
-                    <b aria-hidden="true">⚙️</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-sliders-horizontal"/></svg></p>
                     <h3>Основное</h3>
-                    <p>Базовые настройки Windows, Defender, гибернация, схема питания, MPO, USB, Spectre/Meltdown, управление памятью, квант времени CPU.</p>
+                    <p>Microsoft Defender, схема питания, файл подкачки, управление памятью, VBS/HVCI, гибернация, Reserved Storage, MPO, USB, Spectre/Meltdown, задержки ввода и базовые настройки реестра.</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">🎨</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-palette"/></svg></p>
                     <h3>Интерфейс</h3>
-                    <p>Кнопки окна, тонкие настройки проводника, синие папки, классическое и чистое контекстное меню, шапка проводника, прозрачность Mica, курсоры.</p>
+                    <p>Настройки проводника и контекстного меню, синие папки, классическая шапка, полупрозрачный проводник, FFmpeg, курсоры, скрытие «Главной» и «Галереи».</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">🎮</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-gamepad-2"/></svg></p>
                     <h3>GPU</h3>
-                    <p>HDCP, профили NVIDIA и Inspector, Ansel, DirectPlay, установка NV CleanInstall и DDU в один клик.</p>
+                    <p>DirectPlay, HDCP, NVIDIA-твики, Ansel, оконный Flip-Model, HAGS, Game DVR, полноэкранные оптимизации и режим MSI.</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">🧩</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-puzzle"/></svg></p>
                     <h3>Дополнительно</h3>
-                    <p>OneDrive, CompactOS, кэш изображений, скрытие раздачи интернета (TTL), экран настройки Windows, приоритеты csrss и dwm, Edge, буферизация сети.</p>
+                    <p>Edge (54 политики), Windows Update, телеметрия и фоновые приложения, OneDrive, виджеты, индексация, Nagle, TTL, Bufferbloat, отчёты об ошибках, точки восстановления, длинные пути, WebDAV.</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">📱</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-package"/></svg></p>
                     <h3>Приложения</h3>
-                    <p>Список установленных приложений: обновление и удаление в один клик, счётчик найденного.</p>
+                    <p>Установленные Store/UWP-пакеты текущего пользователя с иконками: удаление по одному или пачкой. Действие необратимо — WOTBO предупреждает.</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">🧹</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-trash-2"/></svg></p>
                     <h3>Очистка</h3>
-                    <p>Временные файлы, кэш обновлений, WinSxS, Prefetch, эскизы и дампы сбоев. Показывает, сколько можно освободить.</p>
+                    <p>Категории: WinSxS через DISM, временные файлы, корзина, кэши браузеров и приложений, шейдеры, старые установщики. Подсчёт размеров и безопасный выбор.</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">🚀</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-rocket"/></svg></p>
                     <h3>Автозагрузка</h3>
-                    <p>Программы в автозапуске и задачи планировщика: включение, отключение и счётчик записей.</p>
+                    <p>Run/RunOnce для HKCU и HKLM (включая 32-битную ветку), папки автозагрузки, UWP StartupTask и задачи планировщика по желанию.</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">📦</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></p>
                     <h3>Скачивания</h3>
-                    <p>19 программ: 7-Zip, Steam, Discord, Telegram, OBS, Chrome, HWiNFO, RustDesk и другие.</p>
+                    <p>19 программ в один клик: 7-Zip, DirectX, C++ Redists, Steam, Telegram, OBS, qBittorrent, HWiNFO, RustDesk, ShareX и другие, а также DDU и NV CleanInstall.</p>
                 </article>
                 <article class="card">
-                    <b aria-hidden="true">🖥️</b>
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-monitor"/></svg></p>
                     <h3>Инфо о ПК</h3>
-                    <p>Процессор, память, плата и BIOS (UEFI, Secure Boot, TPM), видеодрайвер, экран и дата установки Windows.</p>
+                    <p>Процессор, память, плата и BIOS, видео, накопители, версия Windows, питание, HVCI/VBS и Hyper-V. Отчёт копируется в буфер.</p>
                 </article>
-
             </div>
         </div>
     </section>
 
     <section class="alt" id="how">
         <div class="wrap">
-            <h2>Как работает</h2>
-            <p class="sub">Никакой установки — скачали и настроили.</p>
+            <div class="sec-head">
+                <p class="eyebrow">02 · Как это работает</p>
+                <h2>Скачали, отметили, применили</h2>
+                <p class="sub">Никакой установки и фоновых служб — только понятные шаги и бэкап перед каждым изменением.</p>
+            </div>
 
-            <div class="steps">
-                <article class="step">
+            <ol class="steps">
+                <li class="step">
+                    <p class="step__top"><span class="step__num">01</span><span class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></span></p>
                     <h3>Скачайте</h3>
-                    <p>Один portable-файл WOTBO.exe, без установщика и аккаунтов.</p>
-                </article>
-                <article class="step">
-                    <h3>Выберите твики</h3>
-                    <p>Отметьте нужное на девяти вкладках. У каждого пункта есть подсказка.</p>
-                </article>
-                <article class="step">
+                    <p>Один portable-файл WOTBO.exe на 0,7 МБ. Без установщика, аккаунтов и фоновых служб.</p>
+                </li>
+                <li class="step">
+                    <p class="step__top"><span class="step__num">02</span><span class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-list-checks"/></svg></span></p>
+                    <h3>Отметьте твики</h3>
+                    <p>На девяти вкладках — у каждого пункта есть подсказка с эффектом и рисками. «Применить» ждёт окончания проверки.</p>
+                </li>
+                <li class="step">
+                    <p class="step__top"><span class="step__num">03</span><span class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-play"/></svg></span></p>
                     <h3>Примените</h3>
-                    <p>Программа меняет систему и пишет лог: видно, что именно произошло.</p>
-                </article>
-                <article class="step">
+                    <p>WOTBO сохранит бэкап «до» и изменит систему. Что именно произошло — видно в журнале по F12.</p>
+                </li>
+                <li class="step">
+                    <p class="step__top"><span class="step__num">04</span><span class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-rotate-ccw"/></svg></span></p>
                     <h3>Откатите</h3>
-                    <p>Передумали — нажмите стрелку отката рядом с пунктом и верните исходные значения.</p>
-                </article>
-            </div>
+                    <p>Стрелка рядом с твиком вернёт исходные значения. Если откат не удался, бэкап останется для повтора.</p>
+                </li>
+            </ol>
         </div>
     </section>
 
-    <section>
+    <section id="shots">
         <div class="wrap">
-            <div class="stats">
-                <div><strong id="version-stat"></strong><span>актуальная версия</span></div>
-                <div><strong>70</strong><span>твиков в девяти разделах</span></div>
-                <div><strong>~0,5 МБ</strong><span>вес программы</span></div>
-                <div><strong>100%</strong><span>открытый код</span></div>
+            <div class="sec-head">
+                <p class="eyebrow">03 · Интерфейс</p>
+                <h2>Так это выглядит в программе</h2>
+                <p class="sub">Все девять разделов WOTBO. Нажмите на скриншот, чтобы увеличить.</p>
             </div>
-        </div>
-    </section>
-
-    <section class="alt" id="shots">
-        <div class="wrap">
-            <h2>Интерфейс</h2>
-            <p class="sub">Все девять разделов — так это выглядит в программе.</p>
 
             <div class="shots">
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Основное»: базовые настройки Windows, Defender, питание, MPO, USB"><img src="img/main.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Основное» — базовые настройки Windows, Defender, питание, MPO, USB"><img src="img/main.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Основное»: базовые настройки Windows, Defender, питание, MPO, USB"></button>
-                    <figcaption>1. Основное</figcaption>
+                    <figcaption><span>01</span> Основное</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Интерфейс»: кнопки окна, синие папки, контекстное меню, Mica, курсоры"><img src="img/interface.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Интерфейс» — кнопки окна, синие папки, контекстное меню, Mica, курсоры"><img src="img/interface.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Интерфейс»: кнопки окна, синие папки, контекстное меню, Mica, курсоры"></button>
-                    <figcaption>2. Интерфейс</figcaption>
+                    <figcaption><span>02</span> Интерфейс</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «GPU»: DirectPlay, NV CleanInstall, DDU"><img src="img/gpu.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «GPU» — DirectPlay, NV CleanInstall, DDU"><img src="img/gpu.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «GPU»: DirectPlay, NV CleanInstall, DDU"></button>
-                    <figcaption>3. GPU</figcaption>
+                    <figcaption><span>03</span> GPU</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Дополнительно»: OneDrive, CompactOS, TTL, Edge, приоритеты"><img src="img/extra.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Дополнительно» — OneDrive, CompactOS, TTL, Edge, приоритеты"><img src="img/extra.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Дополнительно»: OneDrive, CompactOS, TTL, Edge, приоритеты"></button>
-                    <figcaption>4. Дополнительно</figcaption>
+                    <figcaption><span>04</span> Дополнительно</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Приложения»: список установленных приложений с кнопками обновить и удалить"><img src="img/apps.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Приложения» — список установленных приложений с кнопками обновить и удалить"><img src="img/apps.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Приложения»: список установленных приложений с кнопками обновить и удалить"></button>
-                    <figcaption>5. Приложения</figcaption>
+                    <figcaption><span>05</span> Приложения</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Очистка»: временные файлы, WinSxS, Prefetch и объём освобождаемого места"><img src="img/cleanup.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Очистка» — временные файлы, WinSxS, Prefetch и объём освобождаемого места"><img src="img/cleanup.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Очистка»: временные файлы, WinSxS, Prefetch и объём освобождаемого места"></button>
-                    <figcaption>6. Очистка</figcaption>
+                    <figcaption><span>06</span> Очистка</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Автозагрузка»: записи автозапуска и задачи планировщика"><img src="img/startup.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Автозагрузка» — записи автозапуска и задачи планировщика"><img src="img/startup.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Автозагрузка»: записи автозапуска и задачи планировщика"></button>
-                    <figcaption>7. Автозагрузка</figcaption>
+                    <figcaption><span>07</span> Автозагрузка</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Скачивания»: список из 19 программ"><img src="img/downloads.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Скачивания» — список из 19 программ"><img src="img/downloads.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Скачивания»: список из 19 программ"></button>
-                    <figcaption>8. Скачивания</figcaption>
+                    <figcaption><span>08</span> Скачивания</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: Раздел «Инфо о ПК»: процессор, память, плата, BIOS, видео и экран"><img src="img/pc-info.webp" width="782" height="604" loading="lazy" decoding="async"
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Инфо о ПК» — процессор, память, плата, BIOS, видео и экран"><img src="img/pc-info.webp" width="782" height="604" loading="lazy" decoding="async"
                          alt="Раздел «Инфо о ПК»: процессор, память, плата, BIOS, видео и экран"></button>
-                    <figcaption>9. Инфо о ПК</figcaption>
+                    <figcaption><span>09</span> Инфо о ПК</figcaption>
                 </figure>
+            </div>
+        </div>
+    </section>
 
+    <section class="alt" id="toolkit">
+        <div class="wrap">
+            <div class="sec-head">
+                <p class="eyebrow">04 · Не только твики</p>
+                <h2>Журнал, настройки и горячие клавиши</h2>
+                <p class="sub">Всё, что нужно, чтобы понимать, что делает программа, и быстро к ней привыкнуть.</p>
+            </div>
+
+            <div class="bento">
+                <article class="card bento__lead">
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg></p>
+                    <h3>Журнал WOTBO — отдельное окно по F12</h3>
+                    <p>Пишет в <code>%TEMP%\wotbo.log</code>: уровни DEBUG, INFO, WARN и ERROR, сессии, PID, коды возврата и время. Окно живёт отдельным процессом — закрытие или перезапуск WOTBO его не закрывает.</p>
+                    <ul class="ticks">
+                        <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Фильтры по уровням и поиск по тексту</li>
+                        <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Копирование строк и закрепление поверх окон</li>
+                        <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Живой хвост: новые записи появляются сами</li>
+                        <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Лимит файла от 1 до 50 МБ и ротация после 5 МБ</li>
+                    </ul>
+                </article>
+
+                <div class="bento__col">
+                    <article class="card">
+                        <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-settings-2"/></svg></p>
+                        <h3>Настройки</h3>
+                        <p>Анимации страниц, подсказки, запоминание вкладки, масштаб интерфейса 100–150 %, канал обновлений и лимит журнала. Открываются из шапки и сохраняются сразу.</p>
+                    </article>
+                    <article class="card">
+                        <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-keyboard"/></svg></p>
+                        <h3>Горячие клавиши</h3>
+                        <ul class="keys">
+                            <li><kbd>F12</kbd> открыть или поднять журнал</li>
+                            <li><kbd>F11</kbd> GOD MODE — отметить все твики, кроме Defender</li>
+                            <li><kbd>Esc</kbd> закрыть окно журнала</li>
+                        </ul>
+                    </article>
+                </div>
             </div>
         </div>
     </section>
 
     <section id="updates">
         <div class="wrap">
-            <h2>Последние обновления</h2>
-            <p class="sub">Из журнала изменений проекта.</p>
+            <div class="sec-head">
+                <p class="eyebrow">05 · Обновления</p>
+                <h2>Последние обновления</h2>
+                <p class="sub">Живой журнал изменений из README репозитория WOTBO — три последние версии.</p>
+            </div>
 
             <div class="log" id="changelog" aria-live="polite" aria-busy="true">
-                <div><p>Загрузка…</p></div>
+                <div class="log__loading"><p>Загрузка…</p></div>
             </div>
 
             <p class="log__more">
-                <a class="btn s" href="https://github.com/oixro/WOTBO/blob/main/README.md" target="_blank" rel="noopener noreferrer">
-                    Полный changelog на GitHub →
+                <a class="btn btn--ghost" href="https://github.com/oixro/WOTBO/blob/main/README.md" target="_blank" rel="noopener noreferrer">
+                    Полный changelog на GitHub
+                    <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
                 </a>
             </p>
         </div>
@@ -273,8 +397,11 @@
 
     <section class="alt" id="guides">
         <div class="wrap">
-            <h2>Гайды</h2>
-            <p class="sub">Видео по настройке и использованию программы.</p>
+            <div class="sec-head">
+                <p class="eyebrow">06 · Гайды</p>
+                <h2>Видео по настройке</h2>
+                <p class="sub">Плейлист с гайдами по использованию WOTBO.</p>
+            </div>
 
             <div class="video">
                 <iframe
@@ -290,25 +417,32 @@
 
     <section id="requirements">
         <div class="wrap">
-            <h2>Требования</h2>
-            <p class="sub">Всё, что нужно для запуска.</p>
+            <div class="sec-head">
+                <p class="eyebrow">07 · Требования</p>
+                <h2>Всё, что нужно для запуска</h2>
+                <p class="sub">Один файл, никаких зависимостей сверх встроенных в Windows.</p>
+            </div>
 
-            <div class="grid grid--tight">
-                <article class="card">
+            <div class="grid grid--4">
+                <article class="card card--compact">
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-monitor"/></svg></p>
                     <h3>Система</h3>
                     <p>Windows 10 или Windows 11, x64.</p>
                 </article>
-                <article class="card">
+                <article class="card card--compact">
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-cpu"/></svg></p>
                     <h3>Платформа</h3>
                     <p>.NET Framework 4.8 — уже входит в Windows 10 и 11.</p>
                 </article>
-                <article class="card">
+                <article class="card card--compact">
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-shield-alert"/></svg></p>
                     <h3>Права</h3>
-                    <p>Запуск от имени администратора: твики меняют реестр и системные файлы.</p>
+                    <p>Запуск от имени администратора: твики меняют реестр, службы и системные файлы.</p>
                 </article>
-                <article class="card">
+                <article class="card card--compact">
+                    <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-hard-drive"/></svg></p>
                     <h3>Установка</h3>
-                    <p>Не нужна: один exe, около 0,5 МБ.</p>
+                    <p>Не нужна: один exe на 0,7 МБ, без фоновых служб.</p>
                 </article>
             </div>
         </div>
@@ -316,11 +450,21 @@
 
     <section class="final">
         <div class="wrap">
-            <h2>Ускорьте свою систему сегодня</h2>
-            <p class="sub">Бесплатно, без рекламы и регистрации.</p>
-            <a class="btn p" href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe" download>
-                <span aria-hidden="true">⬇</span> Скачать WOTBO
-            </a>
+            <div class="final__panel">
+                <p class="eyebrow">Готовы попробовать?</p>
+                <h2>Ускорьте свою систему сегодня</h2>
+                <p class="sub">Бесплатно, без рекламы и регистрации. Один exe — 0,7 МБ.</p>
+                <div class="cta cta--center">
+                    <a class="btn btn--primary btn--lg" href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe" download>
+                        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+                        Скачать WOTBO <span class="ver" data-version></span>
+                    </a>
+                    <a class="btn btn--ghost btn--lg" href="https://github.com/oixro/WOTBO-DARK-Source" target="_blank" rel="noopener noreferrer">
+                        <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-github"/></svg>
+                        Исходный код
+                    </a>
+                </div>
+            </div>
         </div>
     </section>
 </main>
@@ -334,7 +478,7 @@
                     <span class="logo__text">WOTBO</span>
                 </a>
                 <p class="fg__tagline">Windows optimization tool by oixro</p>
-                <p>Бесплатный инструмент с открытым кодом для глубокой настройки системы.</p>
+                <p>Бесплатный инструмент с открытым кодом для глубокой настройки Windows 10 и 11.</p>
                 <ul class="socials" aria-label="Ссылки на автора">
                     <li>
                         <a href="https://t.me/oixro" target="_blank" rel="noopener noreferrer" aria-label="Telegram">
@@ -363,6 +507,7 @@
                 <h4>Продукт</h4>
                 <a href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe">Скачать</a>
                 <a href="#updates">Changelog</a>
+                <a href="#toolkit">Журнал и настройки</a>
                 <a href="https://github.com/oixro/WOTBO/commits/main/" target="_blank" rel="noopener noreferrer">История коммитов</a>
                 <a href="https://github.com/oixro/WOTBO" target="_blank" rel="noopener noreferrer">GitHub</a>
             </div>
@@ -371,6 +516,7 @@
                 <h4>Справка</h4>
                 <a href="#features">Функции</a>
                 <a href="#how">Как работает</a>
+                <a href="#requirements">Требования</a>
                 <a href="#guides">Гайды</a>
                 <a href="https://github.com/oixro/WOTBO/issues" target="_blank" rel="noopener noreferrer">Вопросы и баги</a>
             </div>
@@ -379,7 +525,7 @@
                 <h4>Проект</h4>
                 <a href="https://github.com/oixro" target="_blank" rel="noopener noreferrer">Автор — oixro</a>
                 <a href="https://github.com/oixro/WOTBO-DARK-Source" target="_blank" rel="noopener noreferrer">Исходный код</a>
-                <a href="https://github.com/oixro/WOTBO-DARK-Source/releases" target="_blank" rel="noopener noreferrer">Beta-сборки</a>
+                <a href="https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml" target="_blank" rel="noopener noreferrer">Beta-сборки</a>
                 <a href="https://github.com/oixro/WOTBO/issues" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a>
             </div>
         </div>
@@ -388,35 +534,32 @@
     </div>
 </footer>
 
-<dialog class="lightbox" id="lightbox" aria-label="Скриншот раздела">
-    <div class="lightbox__bar">
-        <p class="lightbox__caption" id="lightbox-caption"></p>
-        <button class="lightbox__close" type="button" aria-label="Закрыть" data-lightbox-close>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
-            </svg>
+<dialog class="modal lightbox" id="lightbox" aria-label="Скриншот раздела">
+    <div class="modal__bar">
+        <p class="modal__caption" id="lightbox-caption"></p>
+        <button class="icon-btn icon-btn--sm" type="button" aria-label="Закрыть" data-lightbox-close>
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
         </button>
     </div>
     <img id="lightbox-img" src="" alt="">
 </dialog>
 
-<dialog class="beta" id="beta-dialog" aria-labelledby="beta-title">
-    <div class="beta__head">
+<dialog class="modal beta" id="beta-dialog" aria-labelledby="beta-title">
+    <div class="modal__head">
         <div>
-            <p class="beta__kicker">Beta</p>
+            <p class="eyebrow">Beta · GitHub Actions</p>
             <h2 id="beta-title">Beta-версия WOTBO</h2>
         </div>
-        <button class="beta__close" type="button" aria-label="Закрыть" data-beta-close>
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/>
-            </svg>
+        <button class="icon-btn icon-btn--sm" type="button" aria-label="Закрыть" data-beta-close>
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-x"/></svg>
         </button>
     </div>
 
     <p class="beta__lead">
         Предрелизная сборка из ветки <code>master</code> репозитория
         <a href="https://github.com/oixro/WOTBO-DARK-Source" target="_blank" rel="noopener noreferrer">WOTBO-DARK-Source</a>.
-        Собирается автоматически, полный цикл проверок не проходит.
+        GitHub Actions собирает её из последнего успешного коммита; полный цикл проверок она не проходит.
+        Скачивается zip-архив с <code>WOTBO.exe</code>.
     </p>
 
     <ul class="beta__risks">
@@ -436,15 +579,24 @@
     </div>
 
     <div class="beta__actions">
-        <a class="btn p is-disabled" id="beta-download"
-           href="https://github.com/oixro/WOTBO-DARK-Source/releases"
-           aria-disabled="true">Скачать beta</a>
+        <a class="btn btn--primary is-disabled" id="beta-download"
+           href="https://nightly.link/oixro/WOTBO-DARK-Source/workflows/build/master/WOTBO-x64.zip"
+           aria-disabled="true">
+            <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
+            Скачать beta (.zip)
+        </a>
         <button class="beta__cancel" type="button" data-beta-close>Отмена</button>
     </div>
 
     <p class="beta__meta" id="beta-meta">Определяю последнюю сборку…</p>
+    <p class="beta__meta-link">
+        <a href="https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml" target="_blank" rel="noopener noreferrer">
+            Все сборки в GitHub Actions
+            <svg class="ico ico--sm" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg>
+        </a>
+    </p>
 </dialog>
 
-<script src="js/main.js?v=20261122b" defer></script>
+<script src="js/main.js?v=20261217a" defer></script>
 </body>
 </html>

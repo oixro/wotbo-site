@@ -136,34 +136,144 @@
         return /^\d+(?:\.\d+)+$/.test(text) ? text : null;
     }
 
+    let versionPromise = null;
+
+    function loadVersion() {
+        if (!versionPromise) {
+            versionPromise = loadText(`${RAW_BASE}/ver.json`)
+                .then((raw) => normalizeVersion(raw))
+                .catch((error) => {
+                    console.warn("WOTBO: не удалось загрузить версию —", error);
+                    return null;
+                });
+        }
+        return versionPromise;
+    }
+
+    /* Сравнение версий по числовым компонентам: 2.34.10 > 2.34.2 */
+    function compareVersions(a, b) {
+        const left = String(a || "").split(".").map(Number);
+        const right = String(b || "").split(".").map(Number);
+        const length = Math.max(left.length, right.length);
+
+        for (let i = 0; i < length; i += 1) {
+            const x = left[i] || 0;
+            const y = right[i] || 0;
+            if (Number.isNaN(x) || Number.isNaN(y)) return 0;
+            if (x !== y) return x > y ? 1 : -1;
+        }
+
+        return 0;
+    }
+
     async function initVersion() {
         const statVersion = document.getElementById("version-stat");
         const versionNodes = document.querySelectorAll("[data-version]");
+        const version = await loadVersion();
+
+        if (!version) {
+            if (statVersion && !statVersion.textContent) statVersion.textContent = "—";
+            return;
+        }
+
+        versionNodes.forEach((node) => {
+            node.textContent = `v${version}`;
+        });
+        if (statVersion) statVersion.textContent = version;
+
+        /* structured data тоже держим актуальными */
+        const ld = document.querySelector('script[type="application/ld+json"]');
+        if (ld) {
+            try {
+                const data = JSON.parse(ld.textContent);
+                data.softwareVersion = version;
+                ld.textContent = JSON.stringify(data, null, 4);
+            } catch (error) {
+                /* оставляем как есть */
+            }
+        }
+    }
+
+    /* ---------------------------------------------------------------------
+       Размер стабильного WOTBO.exe: берём реальный size из GitHub Contents API
+       --------------------------------------------------------------------- */
+
+    const EXE_SIZE_URL = "https://api.github.com/repos/oixro/WOTBO/contents/WOTBO.exe?ref=main";
+    const EXE_SIZE_CACHE_KEY = "wotbo:exe-size:v1";
+    const EXE_SIZE_CACHE_TTL = 10 * 60 * 1000;
+
+    function readExeSizeCache() {
+        try {
+            const raw = window.sessionStorage.getItem(EXE_SIZE_CACHE_KEY);
+            if (!raw) return null;
+
+            const data = JSON.parse(raw);
+            if (!data || !data.size || Date.now() - data.savedAt > EXE_SIZE_CACHE_TTL) return null;
+            return data.size;
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function writeExeSizeCache(size) {
+        try {
+            window.sessionStorage.setItem(EXE_SIZE_CACHE_KEY, JSON.stringify({ size, savedAt: Date.now() }));
+        } catch (error) {
+            /* без кеша */
+        }
+    }
+
+    async function fetchStableExeSize() {
+        const cached = readExeSizeCache();
+        if (cached) return cached;
+
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
 
         try {
-            const raw = await loadText(`${RAW_BASE}/ver.json`);
-            const version = normalizeVersion(raw);
-            if (!version) throw new Error("Некорректный ответ ver.json");
-
-            versionNodes.forEach((node) => {
-                node.textContent = `v${version}`;
+            const response = await fetch(`${EXE_SIZE_URL}&t=${Date.now()}`, {
+                signal: controller.signal,
+                cache: "no-store",
+                headers: { Accept: "application/vnd.github+json" }
             });
-            if (statVersion) statVersion.textContent = version;
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-            /* structured data тоже держим актуальными */
-            const ld = document.querySelector('script[type="application/ld+json"]');
-            if (ld) {
-                try {
-                    const data = JSON.parse(ld.textContent);
-                    data.softwareVersion = version;
-                    ld.textContent = JSON.stringify(data, null, 4);
-                } catch (error) {
-                    /* оставляем как есть */
-                }
+            const payload = await response.json();
+            const size = Number(payload && payload.size);
+            if (!Number.isFinite(size) || size <= 0) throw new Error("Некорректный размер exe");
+
+            writeExeSizeCache(size);
+            return size;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
+
+    function applyExeSize(size) {
+        const text = formatSize(size);
+        if (!text) return;
+
+        document.querySelectorAll("[data-exe-size]").forEach((node) => {
+            node.textContent = text;
+        });
+
+        const ld = document.querySelector('script[type="application/ld+json"]');
+        if (ld) {
+            try {
+                const data = JSON.parse(ld.textContent);
+                data.fileSize = String(size);
+                ld.textContent = JSON.stringify(data, null, 4);
+            } catch (error) {
+                /* оставляем как есть */
             }
+        }
+    }
+
+    async function initExeSize() {
+        try {
+            applyExeSize(await fetchStableExeSize());
         } catch (error) {
-            if (statVersion && !statVersion.textContent) statVersion.textContent = "—";
-            console.warn("WOTBO: не удалось загрузить версию —", error);
+            console.warn("WOTBO: не удалось узнать размер WOTBO.exe —", error);
         }
     }
 
@@ -207,26 +317,62 @@
     }
 
     /* Фолбэк: lastchange.json — первая строка версия, дальше пункты «- …» */
-    function parseLastchange(text) {
-        const lines = (text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-        if (!lines.length) return [];
+    /* Убираем markdown-разметку из пунктов lastchange.json / CHANGELOG */
+    function cleanMarkdown(text) {
+        return String(text || "")
+            .replace(/\*\*([^*]+)\*\*/g, "$1")
+            .replace(/`([^`]+)`/g, "$1")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
 
-        const version = lines[0].replace(/^ver\s+/i, "").trim();
-        if (!/^[\w.\-]+$/i.test(version)) return [];
-
+    /* Список пунктов в markdown: «- …» / «[+] …» + строки-продолжения */
+    function parseNotes(markdown) {
         const items = [];
-        for (const line of lines.slice(1)) {
+
+        for (const rawLine of String(markdown || "").split(/\r?\n/)) {
+            const line = rawLine.trim();
+            if (!line) continue;
+            if (/^#/.test(line)) continue;
+            if (/^changelog:?$/i.test(line)) continue;
+            if (/^windows optimization tool/i.test(line)) continue;
+
             const marked = line.match(/^\[([+\-=!])\]\s*(.+)$/);
             if (marked) {
-                items.push({ type: marked[1], text: marked[2].trim() });
+                items.push({ type: marked[1], text: cleanMarkdown(marked[2]) });
                 continue;
             }
 
             const bullet = line.match(/^(?:[-•*]|\d+[.)])\s+(.+)$/);
-            if (bullet) items.push({ type: "", text: bullet[1].trim() });
+            if (bullet) {
+                items.push({ type: "", text: cleanMarkdown(bullet[1]) });
+                continue;
+            }
+
+            /* продолжение предыдущего пункта */
+            if (items.length) {
+                const last = items[items.length - 1];
+                const extra = cleanMarkdown(line);
+                if (extra) last.text = `${last.text} ${extra}`.trim();
+            }
         }
 
-        return items.length ? [{ version, items }] : [];
+        return items;
+    }
+
+    /* lastchange.json: старый формат «2.34.1» + пункты или просто список пунктов */
+    function parseLastchange(text) {
+        const lines = String(text || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+        if (!lines.length) return [];
+
+        const first = lines[0].replace(/^ver\s+/i, "").trim();
+        if (/^[\w.\-]+$/i.test(first) && /\d/.test(first)) {
+            const items = parseNotes(lines.slice(1).join("\n"));
+            return items.length ? [{ version: first, items }] : [];
+        }
+
+        const items = parseNotes(text);
+        return items.length ? [{ version: null, items }] : [];
     }
 
     function renderChangelog(container, versions) {
@@ -237,7 +383,7 @@
             const head = el("div", "log__head");
             const count = version.items.length;
 
-            head.appendChild(el("b", "log__ver", `Ver ${version.version}`));
+            head.appendChild(el("b", "log__ver", `Ver ${version.version || "—"}`));
             head.appendChild(el("span", "log__count", `${count} ${plural(count, "пункт", "пункта", "пунктов")}`));
             card.appendChild(head);
 
@@ -271,10 +417,24 @@
 
         try {
             const readme = await loadText(`${RAW_BASE}/README.md`);
-            const versions = parseChangelog(readme).slice(0, 3);
+            const versions = parseChangelog(readme);
 
             if (!versions.length) throw new Error("В README нет списка версий");
-            renderChangelog(container, versions);
+
+            /* Если публичный README ещё не догнал ver.json (свежий релиз),
+               берём заметки новой версии из lastchange.json. */
+            const current = await loadVersion();
+            if (current && compareVersions(current, versions[0].version) > 0) {
+                try {
+                    const last = await loadText(`${RAW_BASE}/lastchange.json`);
+                    const notes = parseNotes(last);
+                    if (notes.length) versions.unshift({ version: current, items: notes });
+                } catch (error) {
+                    console.warn("WOTBO: lastchange.json недоступен —", error);
+                }
+            }
+
+            renderChangelog(container, versions.slice(0, 3));
         } catch (error) {
             console.warn("WOTBO: README недоступен, пробую lastchange.json —", error);
 
@@ -283,6 +443,8 @@
                 const versions = parseLastchange(last).slice(0, 1);
 
                 if (!versions.length) throw new Error("Пустой список изменений");
+                if (!versions[0].version) versions[0].version = await loadVersion();
+
                 renderChangelog(container, versions);
             } catch (fallbackError) {
                 container.replaceChildren(
@@ -310,7 +472,8 @@
 
     function formatSize(bytes) {
         if (!bytes) return "";
-        return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} МБ`;
+        const mb = bytes / (1024 * 1024);
+        return `${mb.toFixed(mb >= 10 ? 1 : 2).replace(".", ",")} МБ`;
     }
 
     /* «WOTBO 2.34 beta» / «v2.34-beta» → «2.34» */
@@ -682,6 +845,7 @@
         initTheme();
         initMenu();
         initVersion();
+        initExeSize();
         initChangelog();
         initBeta();
         initLightbox();
@@ -690,8 +854,11 @@
     /* Чистые функции для тестов */
     window.WOTBO = {
         normalizeVersion,
+        compareVersions,
         parseChangelog,
         parseLastchange,
+        parseNotes,
+        cleanMarkdown,
         parseReleaseVersion,
         parseAssemblyVersion,
         parseChangelogVersion,

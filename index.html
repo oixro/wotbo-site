@@ -14,13 +14,13 @@
 <meta property="og:locale" content="ru_RU">
 <meta property="og:url" content="https://wotbo.pro/">
 <meta property="og:title" content="WOTBO — оптимизация Windows 10 и 11">
-<meta property="og:description" content="85 твиков для Windows: реестр, интерфейс, GPU, очистка, приложения и автозагрузка. Один exe на 0,7 МБ, без установки и рекламы.">
+<meta property="og:description" content="85 твиков для Windows: реестр, интерфейс, GPU, очистка, приложения и автозагрузка. Один exe, без установки и рекламы.">
 <meta property="og:image" content="https://wotbo.pro/img/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="WOTBO — оптимизация Windows 10 и 11">
-<meta name="twitter:description" content="85 твиков, очистка по категориям, журнал действий и откат в один клик. Один exe на 0,7 МБ.">
+<meta name="twitter:description" content="85 твиков, очистка по категориям, журнал действий и откат в один клик. Один exe.">
 <meta name="twitter:image" content="https://wotbo.pro/img/preview.jpg">
 
 <link rel="icon" href="img/icon.png" type="image/png" sizes="192x192">
@@ -29,7 +29,7 @@
 <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261217f">
+<link rel="stylesheet" href="css/style.css?v=20261217g">
 
 <script>
 /* тема до первой отрисовки — без вспышки */
@@ -49,12 +49,12 @@
     "@type": "SoftwareApplication",
     "name": "WOTBO",
     "url": "https://wotbo.pro/",
-    "softwareVersion": "2.34.1",
+    "softwareVersion": "2.34.2",
     "operatingSystem": "Windows 10, Windows 11",
     "applicationCategory": "UtilitiesApplication",
     "description": "Бесплатный инструмент настройки Windows с открытым исходным кодом: 85 обратимых твиков в девяти разделах, очистка по категориям, управление приложениями и автозагрузкой, журнал действий.",
     "downloadUrl": "https://github.com/oixro/WOTBO/raw/main/WOTBO.exe",
-    "fileSize": "758784",
+    "fileSize": "963072",
     "softwareRequirements": ".NET Framework 4.8, права администратора",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "RUB" },
     "author": { "@type": "Person", "name": "oixro" }
@@ -156,7 +156,7 @@
                 </p>
                 <ul class="hero__facts" aria-label="Кратко о программе">
                     <li>Windows 10 / 11 · x64</li>
-                    <li>0,7 МБ · один exe</li>
+                    <li><span data-exe-size>0,92 МБ</span> · один exe</li>
                     <li>открытый исходный код</li>
                 </ul>
             </div>
@@ -177,7 +177,7 @@
             <dl class="stats">
                 <div><dt>актуальная версия</dt><dd id="version-stat"></dd></div>
                 <div><dt>твиков в девяти разделах</dt><dd>85</dd></div>
-                <div><dt>вес одного exe</dt><dd>~0,7 МБ</dd></div>
+                <div><dt>вес одного exe</dt><dd>~<span data-exe-size>0,92 МБ</span></dd></div>
                 <div><dt>открытый исходный код</dt><dd>100%</dd></div>
             </dl>
         </div>
@@ -253,7 +253,7 @@
                 <li class="step">
                     <p class="step__top"><span class="step__num">01</span><span class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg></span></p>
                     <h3>Скачайте</h3>
-                    <p>Один portable-файл WOTBO.exe на 0,7 МБ. Без установщика, аккаунтов и фоновых служб.</p>
+                    <p>Один portable-файл WOTBO.exe на <span data-exe-size>0,92 МБ</span>. Без установщика, аккаунтов и фоновых служб.</p>
                 </li>
                 <li class="step">
                     <p class="step__top"><span class="step__num">02</span><span class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-list-checks"/></svg></span></p>
@@ -441,7 +441,7 @@
                 <article class="card card--compact">
                     <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-hard-drive"/></svg></p>
                     <h3>Установка</h3>
-                    <p>Не нужна: один exe на 0,7 МБ, без фоновых служб.</p>
+                    <p>Не нужна: один exe на <span data-exe-size>0,92 МБ</span>, без фоновых служб.</p>
                 </article>
             </div>
         </div>
@@ -452,7 +452,7 @@
             <div class="final__panel">
                 <p class="eyebrow">Готовы попробовать?</p>
                 <h2>Ускорьте свою систему сегодня</h2>
-                <p class="sub">Бесплатно, без рекламы и регистрации. Один exe — 0,7 МБ.</p>
+                <p class="sub">Бесплатно, без рекламы и регистрации. Один exe — <span data-exe-size>0,92 МБ</span>.</p>
                 <div class="cta cta--center">
                     <a class="btn btn--primary btn--lg" href="https://github.com/oixro/WOTBO/raw/main/WOTBO.exe" download>
                         <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
@@ -594,6 +594,6 @@
     </p>
 </dialog>
 
-<script src="js/main.js?v=20261217f" defer></script>
+<script src="js/main.js?v=20261217g" defer></script>
 </body>
 </html>

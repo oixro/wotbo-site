@@ -86,35 +86,41 @@
         const links = document.getElementById("links");
         if (!burger || !links) return;
 
-        const close = () => {
+        const close = (returnFocus) => {
+            const wasOpen = links.classList.contains("is-open");
             burger.setAttribute("aria-expanded", "false");
             burger.setAttribute("aria-label", "Открыть меню");
             links.classList.remove("is-open");
+            if (wasOpen && returnFocus) burger.focus();
         };
 
         burger.addEventListener("click", () => {
             const open = burger.getAttribute("aria-expanded") === "true";
             if (open) {
-                close();
+                close(true);
                 return;
             }
 
             burger.setAttribute("aria-expanded", "true");
             burger.setAttribute("aria-label", "Закрыть меню");
             links.classList.add("is-open");
+
+            /* фокус уходит в меню, чтобы Tab сразу вёл по пунктам */
+            const first = links.querySelector("a");
+            if (first) first.focus();
         });
 
         links.addEventListener("click", (event) => {
-            if (event.target.closest("a")) close();
+            if (event.target.closest("a")) close(false);
         });
 
         document.addEventListener("keydown", (event) => {
-            if (event.key === "Escape") close();
+            if (event.key === "Escape") close(true);
         });
 
         const desktop = window.matchMedia("(min-width: 981px)");
         const onChange = (event) => {
-            if (event.matches) close();
+            if (event.matches) close(false);
         };
         if (typeof desktop.addEventListener === "function") desktop.addEventListener("change", onChange);
         else if (typeof desktop.addListener === "function") desktop.addListener(onChange);
@@ -124,14 +130,20 @@
        Версия
        --------------------------------------------------------------------- */
 
+    /* ver.json должен быть версией вида 2.34.1 — HTML от captive-портала не принимаем */
+    function normalizeVersion(raw) {
+        const text = String(raw == null ? "" : raw).trim();
+        return /^\d+(?:\.\d+)+$/.test(text) ? text : null;
+    }
+
     async function initVersion() {
         const statVersion = document.getElementById("version-stat");
         const versionNodes = document.querySelectorAll("[data-version]");
 
         try {
             const raw = await loadText(`${RAW_BASE}/ver.json`);
-            const version = raw.replace(/[^\d.\w-]/g, "").slice(0, 24);
-            if (!version) throw new Error("Пустой ответ");
+            const version = normalizeVersion(raw);
+            if (!version) throw new Error("Некорректный ответ ver.json");
 
             versionNodes.forEach((node) => {
                 node.textContent = `v${version}`;
@@ -150,6 +162,7 @@
                 }
             }
         } catch (error) {
+            if (statVersion && !statVersion.textContent) statVersion.textContent = "—";
             console.warn("WOTBO: не удалось загрузить версию —", error);
         }
     }
@@ -430,6 +443,7 @@
 
             download.href = release.url;
             download.removeAttribute("aria-disabled");
+            download.removeAttribute("tabindex");
             download.classList.remove("is-disabled");
             progress.style.width = "100%";
             countdown.textContent = "Готово: ссылка на архив WOTBO-x64.zip";
@@ -441,6 +455,7 @@
 
             download.classList.add("is-disabled");
             download.setAttribute("aria-disabled", "true");
+            download.setAttribute("tabindex", "-1");
             download.href = BETA.downloadUrl;
             progress.style.width = "0%";
             countdown.textContent = `Ссылка станет доступна через ${BETA.waitSeconds} с — прочитай предупреждения.`;
@@ -483,6 +498,11 @@
         trigger.addEventListener("click", (event) => {
             event.preventDefault();
             openDialog();
+        });
+
+        /* пока идёт таймер, ссылка не должна срабатывать ни мышью, ни с клавиатуры */
+        download.addEventListener("click", (event) => {
+            if (download.getAttribute("aria-disabled") === "true") event.preventDefault();
         });
 
         dialog.querySelectorAll("[data-beta-close]").forEach((button) => {
@@ -574,6 +594,7 @@
 
     /* Чистые функции для тестов */
     window.WOTBO = {
+        normalizeVersion,
         parseChangelog,
         parseLastchange,
         parseReleaseVersion,

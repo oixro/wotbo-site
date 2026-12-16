@@ -345,12 +345,12 @@
                 <article class="card bento__lead">
                     <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-terminal"/></svg></p>
                     <h3>Журнал WOTBO — отдельное окно по F12</h3>
-                    <p>Пишет в <code>%TEMP%\wotbo.log</code>: уровни DEBUG, INFO, WARN и ERROR, сессии, PID, коды возврата и время. Окно живёт отдельным процессом — закрытие или перезапуск WOTBO его не закрывает.</p>
+                    <p>Пишет в <code>%TEMP%\wotbo.log</code>: уровни TRACE, DEBUG, INFO, WARN и ERROR, сессии, PID, коды возврата и время. Окно живёт отдельным процессом — закрытие или перезапуск WOTBO его не закрывает.</p>
                     <ul class="ticks">
                         <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Фильтры по уровням и поиск по тексту</li>
                         <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Копирование строк и закрепление поверх окон</li>
                         <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Живой хвост: новые записи появляются сами</li>
-                        <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Лимит файла от 1 до 50 МБ и ротация после 5 МБ</li>
+                        <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Лимит файла 1–50 МБ (по умолчанию 5 МБ): старые записи обрезаются при достижении лимита</li>
                     </ul>
                 </article>
 
@@ -358,7 +358,7 @@
                     <article class="card">
                         <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-settings-2"/></svg></p>
                         <h3>Настройки</h3>
-                        <p>Анимации страниц, подсказки, запоминание вкладки, масштаб интерфейса 100–150 %, канал обновлений и лимит журнала. Открываются из шапки и сохраняются сразу.</p>
+                        <p>Анимации страниц, подсказки, запоминание вкладки, масштаб интерфейса 100–150 %, канал обновлений и лимит журнала. Открываются пунктом «Настройки» в левом меню; масштаб применяется после перезапуска WOTBO.</p>
                     </article>
                     <article class="card">
                         <p class="card__ico"><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-keyboard"/></svg></p>
@@ -581,7 +581,7 @@
     <div class="beta__actions">
         <a class="btn btn--primary is-disabled" id="beta-download"
            href="https://nightly.link/oixro/WOTBO-DARK-Source/workflows/build/master/WOTBO-x64.zip"
-           aria-disabled="true">
+           aria-disabled="true" tabindex="-1">
             <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
             Скачать beta (.zip)
         </a>

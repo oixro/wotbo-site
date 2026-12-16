@@ -309,8 +309,23 @@
             if (/^windows optimization tool/i.test(line)) continue;
 
             const item = line.match(/^\[([+\-=!])\]\s*(.+)$/);
-            if (item) current.items.push({ type: item[1], text: item[2].trim() });
-            else current.items.push({ type: "", text: line.replace(/^[-•*]\s+/, "") });
+            if (item) {
+                current.items.push({ type: item[1], text: cleanMarkdown(item[2]) });
+                continue;
+            }
+
+            const bullet = line.match(/^(?:[-•*]|\d+[.)])\s+(.+)$/);
+            if (bullet) {
+                current.items.push({ type: "", text: cleanMarkdown(bullet[1]) });
+                continue;
+            }
+
+            /* строка-продолжение пункта (многострочный markdown в README) */
+            if (current.items.length) {
+                const last = current.items[current.items.length - 1];
+                const extra = cleanMarkdown(line);
+                if (extra) last.text = `${last.text} ${extra}`.trim();
+            }
         }
 
         return versions.filter((version) => version.items.length > 0);

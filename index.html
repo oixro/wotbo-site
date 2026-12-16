@@ -29,7 +29,7 @@
 <link rel="preload" href="fonts/ibm-plex-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/jetbrains-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=20261217b">
+<link rel="stylesheet" href="css/style.css?v=20261217c">
 
 <script>
 /* тема до первой отрисовки — без вспышки */
@@ -150,8 +150,8 @@
                     </a>
                 </div>
                 <p class="hero__beta">
-                    <a class="beta-link" id="beta-link" href="https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml">
-                        Скачать beta<span id="beta-version"></span> из CI
+                    <a class="beta-link" id="beta-link" href="https://github.com/oixro/WOTBO-DARK-Source/releases">
+                        Скачать beta-версию<span id="beta-version"></span>
                         <svg class="ico ico--sm" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg>
                     </a>
                 </p>
@@ -165,7 +165,7 @@
             <div class="hero__visual">
                 <div class="hero__glow" aria-hidden="true"></div>
                 <figure class="hero__window">
-                    <img src="img/main.webp" width="782" height="604" alt="Главное окно WOTBO: список твиков раздела «Основное»" fetchpriority="high" decoding="async">
+                    <img src="img/main.webp" width="586" height="818" alt="Главное окно WOTBO: список твиков раздела «Основное»" fetchpriority="high" decoding="async">
                 </figure>
                 <p class="hero__chip hero__chip--ver"><span class="dot" aria-hidden="true"></span> стабильная сборка</p>
                 <p class="hero__chip hero__chip--tweaks"><strong>85</strong> твиков · 9 разделов</p>
@@ -280,54 +280,69 @@
             <div class="sec-head">
                 <p class="eyebrow">03 · Интерфейс</p>
                 <h2>Так это выглядит в программе</h2>
-                <p class="sub">Все девять разделов WOTBO. Нажмите на скриншот, чтобы увеличить.</p>
+                <p class="sub">Стартовый экран, девять разделов, настройки и журнал. Нажмите на скриншот, чтобы увеличить.</p>
             </div>
 
             <div class="shots">
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Основное» — базовые настройки Windows, Defender, питание, MPO, USB"><img src="img/main.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Основное»: базовые настройки Windows, Defender, питание, MPO, USB"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: стартовый экран WOTBO со списком разделов"><img src="img/welcome.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Стартовый экран WOTBO: список разделов, подсказка и кнопка «Применить»"></button>
+                    <figcaption><span>00</span> Стартовый экран</figcaption>
+                </figure>
+                <figure class="shot">
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Основное» — список твиков"><img src="img/main.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Основное»: список твиков — базовые настройки Windows, Defender, питание, MPO, USB, VBS/HVCI"></button>
                     <figcaption><span>01</span> Основное</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Интерфейс» — кнопки окна, синие папки, контекстное меню, Mica, курсоры"><img src="img/interface.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Интерфейс»: кнопки окна, синие папки, контекстное меню, Mica, курсоры"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Интерфейс» — проводник, контекстное меню, папки, Mica, курсоры"><img src="img/interface.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Интерфейс»: настройки проводника, контекстного меню, синие папки, Mica, курсоры"></button>
                     <figcaption><span>02</span> Интерфейс</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «GPU» — DirectPlay, NV CleanInstall, DDU"><img src="img/gpu.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «GPU»: DirectPlay, NV CleanInstall, DDU"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «GPU» — DirectPlay, HDCP, NVIDIA, HAGS, Game DVR"><img src="img/gpu.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «GPU»: DirectPlay, HDCP, NVIDIA-твики, HAGS, Game DVR, полноэкранные оптимизации"></button>
                     <figcaption><span>03</span> GPU</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Дополнительно» — OneDrive, CompactOS, TTL, Edge, приоритеты"><img src="img/extra.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Дополнительно»: OneDrive, CompactOS, TTL, Edge, приоритеты"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Дополнительно» — OneDrive, CompactOS, TTL, Edge, приоритеты"><img src="img/extra.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Дополнительно»: OneDrive, CompactOS, TTL, Edge, приоритеты процессов"></button>
                     <figcaption><span>04</span> Дополнительно</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Приложения» — список установленных приложений с кнопками обновить и удалить"><img src="img/apps.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Приложения»: список установленных приложений с кнопками обновить и удалить"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Приложения» — установленные пакеты с иконками и кнопками «Обновить» и «Удалить»"><img src="img/apps.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Приложения»: установленные Store/UWP-пакеты с иконками и кнопками «Обновить» и «Удалить»"></button>
                     <figcaption><span>05</span> Приложения</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Очистка» — временные файлы, WinSxS, Prefetch и объём освобождаемого места"><img src="img/cleanup.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Очистка»: временные файлы, WinSxS, Prefetch и объём освобождаемого места"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Очистка» — категории Windows, временных файлов и кэша шейдеров"><img src="img/cleanup.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Очистка»: категории Windows, временных файлов и кэша шейдеров с подсчётом освобождаемого места"></button>
                     <figcaption><span>06</span> Очистка</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Автозагрузка» — записи автозапуска и задачи планировщика"><img src="img/startup.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Автозагрузка»: записи автозапуска и задачи планировщика"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Автозагрузка» — программы в автозапуске и задачи планировщика"><img src="img/startup.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Автозагрузка»: программы в автозапуске и задачи планировщика"></button>
                     <figcaption><span>07</span> Автозагрузка</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Скачивания» — список из 19 программ"><img src="img/downloads.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Скачивания»: список из 19 программ"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Скачивания» — список программ в один клик"><img src="img/downloads.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Скачивания»: список программ, которые можно скачать в один клик"></button>
                     <figcaption><span>08</span> Скачивания</figcaption>
                 </figure>
                 <figure class="shot">
-                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Инфо о ПК» — процессор, память, плата, BIOS, видео и экран"><img src="img/pc-info.webp" width="782" height="604" loading="lazy" decoding="async"
-                         alt="Раздел «Инфо о ПК»: процессор, память, плата, BIOS, видео и экран"></button>
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: раздел «Инфо о ПК» — процессор, память, плата и BIOS, видео, накопители и система"><img src="img/pc-info.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Раздел «Инфо о ПК»: процессор, память, плата и BIOS, видео, накопители и система"></button>
                     <figcaption><span>09</span> Инфо о ПК</figcaption>
+                </figure>
+                <figure class="shot">
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: окно «Настройки WOTBO» — анимации, журнал, канал обновлений и масштаб интерфейса"><img src="img/settings.webp" width="586" height="818" loading="lazy" decoding="async"
+                         alt="Окно «Настройки WOTBO»: анимации, журнал, канал обновлений и масштаб интерфейса"></button>
+                    <figcaption><span>10</span> Настройки</figcaption>
+                </figure>
+                <figure class="shot">
+                    <button class="shot__btn" type="button" aria-label="Открыть скриншот: окно «Журнал WOTBO» — фильтры по уровням, поиск и список записей"><img src="img/log.webp" width="1374" height="924" loading="lazy" decoding="async"
+                         alt="Окно «Журнал WOTBO»: фильтры по уровням ERROR, WARN, INFO, DEBUG и TRACE, поиск и список записей"></button>
+                    <figcaption><span>11</span> Журнал WOTBO</figcaption>
                 </figure>
             </div>
         </div>
@@ -352,6 +367,10 @@
                         <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Живой хвост: новые записи появляются сами</li>
                         <li><svg class="ico" aria-hidden="true" focusable="false"><use href="#i-check"/></svg> Лимит файла 1–50 МБ (по умолчанию 5 МБ): старые записи обрезаются при достижении лимита</li>
                     </ul>
+                    <figure class="bento__shot">
+                        <img src="img/log.webp" width="1374" height="924" loading="lazy" decoding="async"
+                             alt="Окно «Журнал WOTBO»: фильтры по уровням ERROR, WARN, INFO, DEBUG и TRACE, поиск и список записей">
+                    </figure>
                 </article>
 
                 <div class="bento__col">
@@ -365,8 +384,8 @@
                         <h3>Горячие клавиши</h3>
                         <ul class="keys">
                             <li><kbd>F12</kbd> открыть или поднять журнал</li>
-                            <li><kbd>F11</kbd> GOD MODE — отметить все твики, кроме Defender</li>
                             <li><kbd>Esc</kbd> закрыть окно журнала</li>
+                            <li><kbd>Alt+F4</kbd> закрыть WOTBO — во время применения спросит подтверждение</li>
                         </ul>
                     </article>
                 </div>
@@ -525,7 +544,7 @@
                 <h4>Проект</h4>
                 <a href="https://github.com/oixro" target="_blank" rel="noopener noreferrer">Автор — oixro</a>
                 <a href="https://github.com/oixro/WOTBO-DARK-Source" target="_blank" rel="noopener noreferrer">Исходный код</a>
-                <a href="https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml" target="_blank" rel="noopener noreferrer">Beta-сборки</a>
+                <a href="https://github.com/oixro/WOTBO-DARK-Source/releases" target="_blank" rel="noopener noreferrer">Beta-сборки</a>
                 <a href="https://github.com/oixro/WOTBO/issues" target="_blank" rel="noopener noreferrer">Сообщить об ошибке</a>
             </div>
         </div>
@@ -547,7 +566,7 @@
 <dialog class="modal beta" id="beta-dialog" aria-labelledby="beta-title">
     <div class="modal__head">
         <div>
-            <p class="eyebrow">Beta · GitHub Actions</p>
+            <p class="eyebrow">Beta · WOTBO-DARK-Source</p>
             <h2 id="beta-title">Beta-версия WOTBO</h2>
         </div>
         <button class="icon-btn icon-btn--sm" type="button" aria-label="Закрыть" data-beta-close>
@@ -558,8 +577,7 @@
     <p class="beta__lead">
         Предрелизная сборка из ветки <code>master</code> репозитория
         <a href="https://github.com/oixro/WOTBO-DARK-Source" target="_blank" rel="noopener noreferrer">WOTBO-DARK-Source</a>.
-        GitHub Actions собирает её из последнего успешного коммита; полный цикл проверок она не проходит.
-        Скачивается zip-архив с <code>WOTBO.exe</code>.
+        Скачивается готовый <code>WOTBO.exe</code> — без архивов и установщика. Полный цикл проверок сборка не проходит.
     </p>
 
     <ul class="beta__risks">
@@ -580,23 +598,23 @@
 
     <div class="beta__actions">
         <a class="btn btn--primary is-disabled" id="beta-download"
-           href="https://nightly.link/oixro/WOTBO-DARK-Source/workflows/build/master/WOTBO-x64.zip"
+           href="https://github.com/oixro/WOTBO-DARK-Source/releases"
            aria-disabled="true" tabindex="-1">
             <svg class="ico" aria-hidden="true" focusable="false"><use href="#i-download"/></svg>
-            Скачать beta (.zip)
+            Скачать beta (.exe)
         </a>
         <button class="beta__cancel" type="button" data-beta-close>Отмена</button>
     </div>
 
     <p class="beta__meta" id="beta-meta">Определяю последнюю сборку…</p>
     <p class="beta__meta-link">
-        <a href="https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml" target="_blank" rel="noopener noreferrer">
-            Все сборки в GitHub Actions
+        <a href="https://github.com/oixro/WOTBO-DARK-Source/releases" target="_blank" rel="noopener noreferrer">
+            Все beta-сборки на GitHub
             <svg class="ico ico--sm" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg>
         </a>
     </p>
 </dialog>
 
-<script src="js/main.js?v=20261217b" defer></script>
+<script src="js/main.js?v=20261217c" defer></script>
 </body>
 </html>

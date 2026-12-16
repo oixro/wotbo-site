@@ -295,35 +295,52 @@
     }
 
     /* ---------------------------------------------------------------------
-       Beta: последняя удачная сборка master из GitHub Actions
+       Beta: последний релиз WOTBO-DARK-Source с готовым WOTBO.exe
        --------------------------------------------------------------------- */
 
     const BETA = {
-        downloadUrl: "https://nightly.link/oixro/WOTBO-DARK-Source/workflows/build/master/WOTBO-x64.zip",
-        actionsUrl: "https://github.com/oixro/WOTBO-DARK-Source/actions/workflows/build.yml",
-        runsUrl: "https://api.github.com/repos/oixro/WOTBO-DARK-Source/actions/workflows/build.yml/runs?branch=master&status=success&per_page=1",
-        changelogUrl: (sha) => `https://raw.githubusercontent.com/oixro/WOTBO-DARK-Source/${sha}/CHANGELOG.md`,
-        cacheKey: "wotbo:beta-run:v2",
+        releasesUrl: "https://api.github.com/repos/oixro/WOTBO-DARK-Source/releases?per_page=10",
+        releasesPage: "https://github.com/oixro/WOTBO-DARK-Source/releases",
+        cacheKey: "wotbo:beta-release:v3",
         cacheTtl: 10 * 60 * 1000,
         waitSeconds: 10
     };
 
-    /* Первый раздел CHANGELOG.md: «## 2.34.2 — 2026-12-17» */
-    function parseReleaseVersion(markdown) {
-        const match = (markdown || "").match(/^##\s+([0-9][0-9A-Za-z.\-]*)/m);
+    function formatSize(bytes) {
+        if (!bytes) return "";
+        return `${(bytes / (1024 * 1024)).toFixed(1).replace(".", ",")} МБ`;
+    }
+
+    /* «WOTBO 2.34 beta» / «v2.34-beta» → «2.34» */
+    function parseReleaseVersion(release) {
+        const text = `${(release && release.name) || ""} ${(release && release.tag_name) || ""}`;
+        const match = text.match(/(\d+(?:\.\d+)+)/);
         return match ? match[1] : null;
     }
 
-    function extractBetaRun(payload) {
-        const run = payload && Array.isArray(payload.workflow_runs) ? payload.workflow_runs[0] : null;
-        if (!run || !run.head_sha) return null;
+    /* Берём самый свежий нечерновой релиз, в котором есть готовый .exe */
+    function extractBetaRelease(releases) {
+        if (!Array.isArray(releases)) return null;
 
-        return {
-            runNumber: run.run_number || null,
-            sha: String(run.head_sha).slice(0, 7),
-            date: String(run.created_at || run.updated_at || "").slice(0, 10),
-            page: run.html_url || BETA.actionsUrl
-        };
+        const sorted = releases
+            .filter((release) => release && !release.draft && Array.isArray(release.assets))
+            .sort((a, b) => new Date(b.updated_at || b.created_at || 0) - new Date(a.updated_at || a.created_at || 0));
+
+        for (const release of sorted) {
+            const asset = release.assets.find((item) => /\.exe$/i.test((item && item.name) || ""));
+            if (!asset || !asset.browser_download_url) continue;
+
+            return {
+                version: parseReleaseVersion(release),
+                file: asset.name || "WOTBO.exe",
+                size: asset.size || 0,
+                url: asset.browser_download_url,
+                date: String(asset.updated_at || release.updated_at || release.created_at || "").slice(0, 10),
+                page: release.html_url || BETA.releasesPage
+            };
+        }
+
+        return null;
     }
 
     function formatDate(iso) {
@@ -332,11 +349,14 @@
     }
 
     function formatBetaMeta(release) {
-        if (!release) return "Последняя удачная сборка master · GitHub Actions";
+        if (!release || !release.file) {
+            return "Не удалось получить данные о сборке — ссылка ведёт на страницу релизов";
+        }
 
         const parts = [release.version ? `WOTBO ${release.version} beta` : "Beta-сборка WOTBO"];
-        if (release.runNumber) parts.push(`сборка #${release.runNumber}`);
-        if (release.sha) parts.push(`коммит ${release.sha}`);
+        parts.push(release.file);
+        const size = formatSize(release.size);
+        if (size) parts.push(size);
         const date = formatDate(release.date);
         if (date) parts.push(date);
         return parts.join(" · ");
@@ -367,7 +387,14 @@
         const cached = readBetaCache();
         if (cached) return cached;
 
-        const fallback = { version: null, url: BETA.downloadUrl, runNumber: null, sha: null, date: null, page: BETA.actionsUrl };
+        const fallback = {
+            version: null,
+            file: null,
+            size: 0,
+            url: BETA.releasesPage,
+            date: null,
+            page: BETA.releasesPage
+        };
 
         try {
             const controller = new AbortController();
@@ -375,7 +402,7 @@
 
             let payload;
             try {
-                const response = await fetch(BETA.runsUrl, {
+                const response = await fetch(BETA.releasesUrl, {
                     signal: controller.signal,
                     cache: "no-store",
                     headers: { Accept: "application/vnd.github+json" }
@@ -386,29 +413,13 @@
                 clearTimeout(timer);
             }
 
-            const run = extractBetaRun(payload);
-            if (!run) return fallback;
-
-            const data = {
-                version: null,
-                url: BETA.downloadUrl,
-                runNumber: run.runNumber,
-                sha: run.sha,
-                date: run.date,
-                page: run.page
-            };
-
-            try {
-                const changelog = await loadText(BETA.changelogUrl(run.sha));
-                data.version = parseReleaseVersion(changelog);
-            } catch (error) {
-                /* версию не покажем — данных о сборке достаточно */
-            }
+            const data = extractBetaRelease(payload);
+            if (!data) return fallback;
 
             writeBetaCache(data);
             return data;
         } catch (error) {
-            console.warn("WOTBO: не удалось получить beta-сборку —", error);
+            console.warn("WOTBO: не удалось получить beta-релиз —", error);
         }
 
         return fallback;
@@ -446,7 +457,7 @@
             download.removeAttribute("tabindex");
             download.classList.remove("is-disabled");
             progress.style.width = "100%";
-            countdown.textContent = "Готово: ссылка на архив WOTBO-x64.zip";
+            countdown.textContent = release.file ? `Готово: ${release.file}` : "Готово: ссылка на страницу релизов";
         }
 
         function startCountdown() {
@@ -456,7 +467,7 @@
             download.classList.add("is-disabled");
             download.setAttribute("aria-disabled", "true");
             download.setAttribute("tabindex", "-1");
-            download.href = BETA.downloadUrl;
+            download.href = BETA.releasesPage;
             progress.style.width = "0%";
             countdown.textContent = `Ссылка станет доступна через ${BETA.waitSeconds} с — прочитай предупреждения.`;
 
@@ -598,8 +609,9 @@
         parseChangelog,
         parseLastchange,
         parseReleaseVersion,
-        extractBetaRun,
+        extractBetaRelease,
         formatBetaMeta,
+        formatSize,
         plural
     };
 

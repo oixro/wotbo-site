@@ -2150,9 +2150,24 @@
     /* ------------------------------------------------------------------ */
     /* Scroll conductor                                                    */
     /* ------------------------------------------------------------------ */
-    const metrics = { storyTop: 0, storyRange: 1, storyH: 1, outroTop: 0, outroRange: 1 };
+    const metrics = { storyTop: 0, storyRange: 1, storyH: 1, storyEnd: 0, svh: 1, outroTop: 0, outroRange: 1 };
     let updateQueued = false;
     let storyShapeInit = false;
+    let viewportProbeEl = null;
+
+    // Stable small viewport height (100svh), matching the CSS heights of the pinned sections.
+    // window.innerHeight changes when iOS Safari collapses/expands its toolbar; using it here
+    // shifted storyRange mid-scroll and left blank pinned screens / skipped steps.
+    function storyVh() {
+        if (!viewportProbeEl) {
+            viewportProbeEl = document.createElement("div");
+            viewportProbeEl.setAttribute("aria-hidden", "true");
+            viewportProbeEl.style.cssText = "position:fixed;left:0;top:0;width:1px;height:100vh;height:100svh;visibility:hidden;pointer-events:none;";
+            (document.body || document.documentElement).appendChild(viewportProbeEl);
+        }
+        const h = viewportProbeEl.getBoundingClientRect().height || viewportProbeEl.offsetHeight;
+        return Math.max(1, h || window.innerHeight || 1);
+    }
 
     function docTop(el) {
         return el ? el.getBoundingClientRect().top + window.scrollY : 0;
@@ -2161,17 +2176,19 @@
     const pathMetrics = { top: 0, height: 1 };
 
     function measure() {
-        const vh = window.innerHeight || 1;
+        const svh = storyVh();
+        metrics.svh = svh;
         if (storyEl) {
             metrics.storyTop = docTop(storyEl);
             metrics.storyH = storyEl.offsetHeight;
-            // The last viewport of the pinned story is covered by the rising .sections sheet (margin-top: -100svh),
-            // so the four steps play across (height - 2 viewports).
-            metrics.storyRange = Math.max(1, metrics.storyH - vh * 2);
+            // Steps play from the story entry until the last screen, while the content sheet
+            // (.sections with margin-top: -100svh) rises over that final pinned screen.
+            metrics.storyRange = Math.max(1, metrics.storyH - svh * 2);
+            metrics.storyEnd = metrics.storyTop + metrics.storyH - svh;
         }
         if (outroEl) {
             metrics.outroTop = docTop(outroEl);
-            metrics.outroRange = Math.max(1, outroEl.offsetHeight - vh);
+            metrics.outroRange = Math.max(1, outroEl.offsetHeight - svh);
         }
         // Cache document-level geometry so scroll frames never force layout reads.
         spyTops = spyTargets.map(([, el]) => (el ? docTop(el) : null));
@@ -2214,7 +2231,7 @@
 
     function updateScroll() {
         const y = window.scrollY || window.pageYOffset || 0;
-        const vh = window.innerHeight || 1;
+        const vh = metrics.svh || storyVh();
         const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight || 0);
         setScrollUI(y, docH, vh);
         updateScrollSpy(y, vh);
@@ -2233,16 +2250,15 @@
 
         // STORY: pinned narrative
         const sp = clamp((y - metrics.storyTop) / metrics.storyRange, 0, 1);
-        // Visible from the moment the story slides in (bottom edge) until the rising content sheet covers it.
-        // That removes the empty pinned-screen gap between hero → story → features.
-        const inStory = (y + vh > metrics.storyTop + 4) && (y <= metrics.storyTop + metrics.storyRange + 4);
+        // Keep the pinned story (and its last step) alive until the rising .sections sheet
+        // fully reaches the top of the viewport; otherwise a blank pinned screen shows through.
+        const inStory = (y + vh > metrics.storyTop + 4) && (y < metrics.storyEnd + 4);
 
         if (slab) {
             // At the very top of the pinned section (including a direct #story jump) step 0 is already alive.
-            const show = inStory && sp < 0.992;
-            slab.classList.toggle("is-visible", show);
+            slab.classList.toggle("is-visible", inStory);
             if (slabSculpt) {
-                if (show) slabSculpt.start(); else slabSculpt.stop();
+                if (inStory) slabSculpt.start(); else slabSculpt.stop();
             }
         }
 
@@ -2252,7 +2268,8 @@
             stepEls.forEach((step, i) => {
                 const start = STORY_EDGES[i], end = STORY_EDGES[i + 1];
                 const enter = i === 0 ? 1 : clamp((sp - start) / STORY_FADE, 0, 1);
-                const leave = clamp((end - sp) / STORY_FADE, 0, 1);
+                // The last step stays on screen underneath the rising content sheet; the sheet masks it.
+                const leave = i === 3 ? 1 : clamp((end - sp) / STORY_FADE, 0, 1);
                 const op = Math.min(enter, leave);
                 const eased = op * op * (3 - 2 * op);
                 const yOff = Math.round((1 - enter) * 28 - (1 - leave) * 22);
@@ -2326,7 +2343,18 @@
         updateScroll();
         window.addEventListener("scroll", scheduleUpdate, { passive: true });
         window.addEventListener("resize", () => { measure(); scheduleUpdate(); });
+        window.addEventListener("orientationchange", () => {
+            setTimeout(() => { measure(); scheduleUpdate(); }, 120);
+        });
         window.addEventListener("load", () => { measure(); scheduleUpdate(); initFaqOnMotion(); });
+        if (window.visualViewport) {
+            window.visualViewport.addEventListener("resize", scheduleUpdate, { passive: true });
+            window.visualViewport.addEventListener("scroll", scheduleUpdate, { passive: true });
+        }
+        window.addEventListener("touchend", () => {
+            scheduleUpdate();
+            setTimeout(scheduleUpdate, 140);
+        }, { passive: true });
         if (document.fonts && document.fonts.ready) {
             document.fonts.ready.then(() => { measure(); scheduleUpdate(); }).catch(() => {});
         }

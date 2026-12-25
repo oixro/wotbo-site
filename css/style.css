@@ -484,7 +484,7 @@ html.js .rv-item.in { opacity: 1; transform: none; }
    STORY (pinned scroll narrative)
    -------------------------------------------------------------------------- */
 .story { position: relative; height: 660vh; height: 660svh; }
-.story__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
+.story__pin { position: -webkit-sticky; position: sticky; top: 0; height: 100vh; height: 100svh; height: 100dvh; overflow: hidden; isolation: isolate; }
 .story__shade {
     position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background:
@@ -496,7 +496,7 @@ html.js .rv-item.in { opacity: 1; transform: none; }
 .step {
     position: absolute; left: max(var(--gut), calc(50vw - 640px)); top: 50%;
     width: min(52vw, 700px); transform: translateY(calc(-50% + var(--step-y, 0px)));
-    opacity: 0; visibility: hidden; pointer-events: none; will-change: opacity, transform;
+    opacity: 0; visibility: hidden; pointer-events: none;
 }
 .step.is-active { visibility: visible; pointer-events: auto; }
 .step__num {
@@ -637,7 +637,6 @@ html.js .rv-item.in { opacity: 1; transform: none; }
     transform: translateY(-50%) perspective(1100px) rotateX(var(--slab-rx, 0deg)) rotateY(var(--slab-ry, 0deg));
     opacity: 0; visibility: hidden;
     transition: opacity .55s var(--ease), visibility .55s, transform .3s ease-out;
-    will-change: transform, opacity;
 }
 .slab.is-visible { opacity: 1; visibility: visible; }
 .slab::before {
@@ -674,7 +673,7 @@ html.js .rv-item.in { opacity: 1; transform: none; }
 .sections {
     position: relative; z-index: 4;
     margin-top: -100vh; margin-top: -100svh;
-    background: linear-gradient(rgba(var(--shade-rgb), 0) 0, rgba(var(--shade-rgb), .2) 7vh, rgba(var(--shade-rgb), .64) 22vh, rgba(var(--shade-rgb), .8) calc(100% - 42vh), rgba(var(--shade-rgb), .48) calc(100% - 15vh), rgba(var(--shade-rgb), .26) 100%);
+    background: linear-gradient(rgba(var(--shade-rgb), 0) 0, rgba(var(--shade-rgb), .2) 7svh, rgba(var(--shade-rgb), .64) 22svh, rgba(var(--shade-rgb), .8) calc(100% - 42svh), rgba(var(--shade-rgb), .48) calc(100% - 15svh), rgba(var(--shade-rgb), .26) 100%);
 }
 .bento { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
 .cell {
@@ -1135,7 +1134,7 @@ body.beta-open { overflow: hidden; }
    -------------------------------------------------------------------------- */
 .outro { position: relative; height: 150vh; height: 150svh; }
 .outro__pin {
-    position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate;
+    position: -webkit-sticky; position: sticky; top: 0; height: 100vh; height: 100svh; height: 100dvh; overflow: hidden; isolation: isolate;
     display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
     padding: calc(72px + env(safe-area-inset-top, 0px)) var(--gut) clamp(16px, 3svh, 30px);
 }

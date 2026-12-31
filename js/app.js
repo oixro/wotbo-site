@@ -2077,39 +2077,20 @@
         if (outroEl) io.observe(outroEl);
     }
 
-    /* pointer-driven light, tilt and parallax */
+    /* pointer-driven tilt and parallax */
     function initPointer() {
         let lastSlabEvt = 0;
-        const cursorGlow = $(".cursor-glow");
-        let hasPointer = false;
-        let glowX = window.innerWidth * 0.5, glowY = window.innerHeight * 0.4;
-        let ptrNx = 0, ptrNy = 0, glowQueued = false;
-
-        // One rAF write per frame: a single composited transform for the glow.
-        // No custom properties on :root — changing those invalidates styles for the whole page.
-        function flushPointer() {
-            glowQueued = false;
-            if (cursorGlow) cursorGlow.style.transform = "translate3d(" + glowX.toFixed(1) + "px," + glowY.toFixed(1) + "px,0)";
-        }
+        let ptrNx = 0, ptrNy = 0;
 
         window.addEventListener("pointermove", (e) => {
             if (e.pointerType === "touch") return;
-            if (!hasPointer) {
-                hasPointer = true;
-                root.classList.add("has-pointer");
-            }
-            glowX = e.clientX;
-            glowY = e.clientY;
             const w = window.innerWidth || 1, h = window.innerHeight || 1;
             ptrNx = e.clientX / w - 0.5;
             ptrNy = e.clientY / h - 0.5;
             if (outroSculpt) outroSculpt.setPointer(ptrNx * 2.0, ptrNy * 2.0);
-            if (!glowQueued) { glowQueued = true; requestAnimationFrame(flushPointer); }
         }, { passive: true });
 
         document.addEventListener("pointerleave", () => {
-            hasPointer = false;
-            root.classList.remove("has-pointer");
             if (slabSculpt) slabSculpt.setPointer(0, 0);
             if (outroSculpt) outroSculpt.setPointer(0, 0);
         });
@@ -2181,10 +2162,9 @@
         if (storyEl) {
             metrics.storyTop = docTop(storyEl);
             metrics.storyH = storyEl.offsetHeight;
-            // Steps play from the story entry until the last screen, while the content sheet
-            // (.sections with margin-top: -100svh) rises over that final pinned screen.
-            metrics.storyRange = Math.max(1, metrics.storyH - svh * 2);
-            metrics.storyEnd = metrics.storyTop + metrics.storyH - svh;
+            // Steps play through the whole pinned story, until the section scrolls out of view.
+            metrics.storyRange = Math.max(1, metrics.storyH - svh);
+            metrics.storyEnd = metrics.storyTop + metrics.storyH;
         }
         if (outroEl) {
             metrics.outroTop = docTop(outroEl);
@@ -2250,9 +2230,9 @@
 
         // STORY: pinned narrative
         const sp = clamp((y - metrics.storyTop) / metrics.storyRange, 0, 1);
-        // Keep the pinned story (and its last step) alive until the rising .sections sheet
-        // fully reaches the top of the viewport; otherwise a blank pinned screen shows through.
-        const inStory = (y + vh > metrics.storyTop + 4) && (y < metrics.storyEnd + 4);
+        // The pinned story (and its last step) stays alive while any part of it is in view;
+        // it leaves in normal flow and the following sections enter from below.
+        const inStory = (y + vh > metrics.storyTop + 4) && (y < metrics.storyEnd - 4);
 
         if (slab) {
             // At the very top of the pinned section (including a direct #story jump) step 0 is already alive.
@@ -2268,7 +2248,7 @@
             stepEls.forEach((step, i) => {
                 const start = STORY_EDGES[i], end = STORY_EDGES[i + 1];
                 const enter = i === 0 ? 1 : clamp((sp - start) / STORY_FADE, 0, 1);
-                // The last step stays on screen underneath the rising content sheet; the sheet masks it.
+                // The last step stays on screen while the pinned story scrolls out of view.
                 const leave = i === 3 ? 1 : clamp((end - sp) / STORY_FADE, 0, 1);
                 const op = Math.min(enter, leave);
                 const eased = op * op * (3 - 2 * op);
